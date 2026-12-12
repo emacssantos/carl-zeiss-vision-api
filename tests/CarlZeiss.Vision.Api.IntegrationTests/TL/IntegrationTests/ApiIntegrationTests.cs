@@ -1,0 +1,322 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Testcontainers.MsSql;
+
+namespace CarlZeiss.Vision.Api.IntegrationTests.TL.IntegrationTests;
+
+/// <summary>
+/// End-to-end API tests backed by a real SQL Server Testcontainers instance.
+/// </summary>
+/// <remarks>
+/// All tests in this class share one container and one application instance through <see cref="IClassFixture{ApiTestFixture}"/>.
+/// Product names are unique per test to avoid interference within the shared database.
+/// </remarks>
+public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
+{
+    /// <summary>
+    /// The shared fixture containing the authenticated client.
+    /// </summary>
+    private readonly ApiTestFixture _fixture;
+
+    /// <summary>
+    /// The authenticated HTTP client shared by tests in this class.
+    /// </summary>
+    private readonly HttpClient _client;
+
+    /// <summary>
+    /// Initializes the tests with the shared fixture.
+    /// </summary>
+    /// <param name="fixture">The shared class fixture.</param>
+    public ApiIntegrationTests(ApiTestFixture fixture)
+    {
+        _fixture = fixture;
+        _client = fixture.Client;
+    }
+
+    /// <summary>
+    /// Verifies the health endpoint reports healthy when the database is reachable.
+    /// </summary>
+    [Fact]
+    public async Task Health_ReturnsOk()
+    {
+        var response = await _client.GetAsync("/health");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    /// <summary>
+    /// Verifies protected product endpoints reject unauthenticated requests.
+    /// </summary>
+    [Fact]
+    public async Task GetProducts_WithoutToken_ReturnsUnauthorized()
+    {
+        using var anonymous = _fixture.Factory.CreateClient();
+        var response = await anonymous.GetAsync("/api/v1/products");
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    /// <summary>
+    /// Verifies a created product receives a six-digit sequence ID and its initial stock.
+    /// </summary>
+    [Fact]
+    public async Task CreateProduct_ReturnsCreatedWithSixDigitIdAndStock()
+    {
+        var created = await CreateProductAsync("Integration Create Widget", 10);
+        created.Id.Should().BeInRange(100000, 999999);
+        created.StockQuantity.Should().Be(10);
+    }
+
+    /// <summary>
+    /// Verifies stock decrement succeeds within available stock and then rejects over-decrementing.
+    /// </summary>
+    [Fact]
+    public async Task DecrementStock_EnforcesAvailableStock()
+    {
+        var created = await CreateProductAsync("Integration Decrement Widget", 10);
+        var ok = await _client.PostAsync($"/api/v1/products/{created.Id}/decrement-stock/3", null);
+        ok.StatusCode.Should().Be(HttpStatusCode.OK);
+        var after = await GetProductAsync(created.Id);
+        after.StockQuantity.Should().Be(7);
+        var tooMuch = await _client.PostAsync($"/api/v1/products/{created.Id}/decrement-stock/8", null);
+        tooMuch.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    /// <summary>
+    /// Verifies stock increment increases available quantity.
+    /// </summary>
+    [Fact]
+    public async Task IncrementStock_AddsQuantity()
+    {
+        var created = await CreateProductAsync("Integration Increment Widget", 1);
+        var response = await _client.PostAsync($"/api/v1/products/{created.Id}/add-to-stock/4", null);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await ReadProductAsync(response);
+        body.StockQuantity.Should().Be(5);
+    }
+
+    /// <summary>
+    /// Verifies partial-name search finds the product.
+    /// </summary>
+    [Fact]
+    public async Task SearchByName_FindsProduct()
+    {
+        var created = await CreateProductAsync("Integration Searchable Optics", 3);
+        var response = await _client.GetAsync("/api/v1/products/search?name=Searchable%20Optics");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain(created.Id.ToString());
+    }
+
+    /// <summary>
+    /// Verifies the inclusive stock-range endpoint returns a product with a distinctive stock value.
+    /// </summary>
+    [Fact]
+    public async Task GetByStockRange_FindsProductWithDistinctiveStock()
+    {
+        var created = await CreateProductAsync("Integration Range Widget", 4242);
+        var response = await _client.GetAsync("/api/v1/products/stock-level?min=4242&max=4242");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain(created.Id.ToString());
+    }
+
+    /// <summary>
+    /// Verifies update changes catalogue fields and delete deactivates the product.
+    /// </summary>
+    [Fact]
+    public async Task UpdateAndDelete_ChangesAndDeactivatesProduct()
+    {
+        var created = await CreateProductAsync("Integration Update Widget", 6);
+        var update = await _client.PutAsJsonAsync(
+            $"/api/v1/products/{created.Id}",
+            new { name = "Integration Updated Widget", description = "Updated", price = 123.45m, productTypeId = created.ProductTypeId });
+        update.StatusCode.Should().Be(HttpStatusCode.OK);
+        var updated = await ReadProductAsync(update);
+        updated.Name.Should().Be("Integration Updated Widget");
+        updated.Price.Should().Be(123.45m);
+        var delete = await _client.DeleteAsync($"/api/v1/products/{created.Id}");
+        delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var afterDelete = await _client.GetAsync($"/api/v1/products/{created.Id}");
+        afterDelete.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    /// <summary>
+    /// Gets the first seeded product type identifier.
+    /// </summary>
+    /// <returns>The product type identifier.</returns>
+    private async Task<int> GetFirstProductTypeIdAsync()
+    {
+        var response = await _client.GetAsync("/api/v1/product-types");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return document.RootElement[0].GetProperty("id").GetInt32();
+    }
+
+    /// <summary>
+    /// Creates a product through the API.
+    /// </summary>
+    /// <param name="name">The unique product name.</param>
+    /// <param name="initialStock">The initial stock.</param>
+    /// <returns>The created product projection.</returns>
+    private async Task<ProductProjection> CreateProductAsync(string name, int initialStock)
+    {
+        var typeId = await GetFirstProductTypeIdAsync();
+        var response = await _client.PostAsJsonAsync(
+            "/api/v1/products",
+            new { name, description = "Integration test product", price = 49.95m, productTypeId = typeId, initialStock });
+        response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = document.RootElement.Clone();
+        return new ProductProjection(
+            root.GetProperty("id").GetInt32(),
+            root.GetProperty("name").GetString()!,
+            root.GetProperty("price").GetDecimal(),
+            root.GetProperty("productTypeId").GetInt32(),
+            root.GetProperty("stockQuantity").GetInt32());
+    }
+
+    /// <summary>
+    /// Gets a product projection by identifier.
+    /// </summary>
+    /// <param name="id">The product identifier.</param>
+    /// <returns>The product projection.</returns>
+    private async Task<ProductProjection> GetProductAsync(int id)
+    {
+        var response = await _client.GetAsync($"/api/v1/products/{id}");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await ReadProductAsync(response);
+    }
+
+    /// <summary>
+    /// Reads a product projection from a successful response.
+    /// </summary>
+    /// <param name="response">The HTTP response.</param>
+    /// <returns>The product projection.</returns>
+    private static async Task<ProductProjection> ReadProductAsync(HttpResponseMessage response)
+    {
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = document.RootElement;
+        return new ProductProjection(
+            root.GetProperty("id").GetInt32(),
+            root.GetProperty("name").GetString()!,
+            root.GetProperty("price").GetDecimal(),
+            root.GetProperty("productTypeId").GetInt32(),
+            root.GetProperty("stockQuantity").GetInt32());
+    }
+
+    /// <summary>
+    /// Represents the product fields asserted by integration tests.
+    /// </summary>
+    /// <param name="Id">The product identifier.</param>
+    /// <param name="Name">The product name.</param>
+    /// <param name="Price">The product price.</param>
+    /// <param name="ProductTypeId">The product type identifier.</param>
+    /// <param name="StockQuantity">The available stock.</param>
+    private sealed record ProductProjection(int Id, string Name, decimal Price, int ProductTypeId, int StockQuantity);
+}
+
+/// <summary>
+/// Shared fixture that starts one SQL Server container and one API instance for all integration tests in the class.
+/// </summary>
+/// <remarks>
+/// The factory overrides only the connection string and database initialization settings. The application itself
+/// runs its normal startup path, including EF migrations, seeding, JWT authentication, and middleware.
+/// </remarks>
+public sealed class ApiTestFixture : IAsyncLifetime
+{
+    /// <summary>
+    /// The SQL Server container.
+    /// </summary>
+    private readonly MsSqlContainer _dbContainer = new MsSqlBuilder()
+        .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+        .WithPassword("YourStrong!Passw0rd")
+        .Build();
+
+    /// <summary>
+    /// The application factory.
+    /// </summary>
+    private WebApplicationFactory<Program>? _factory;
+
+    /// <summary>
+    /// Gets the HTTP client authenticated as the seeded admin user.
+    /// </summary>
+    public HttpClient Client { get; private set; } = null!;
+
+    /// <summary>
+    /// Gets the application factory, used to create anonymous clients in tests.
+    /// </summary>
+    public WebApplicationFactory<Program> Factory => _factory!;
+
+    /// <summary>
+    /// Starts the database container and application, then authenticates with the seeded admin user.
+    /// </summary>
+    public async Task InitializeAsync()
+    {
+        await _dbContainer.StartAsync();
+        _factory = new ApiFactory(_dbContainer.GetConnectionString());
+        Client = _factory.CreateClient();
+        var token = await LoginAsync("admin", "Password123!");
+        Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    }
+
+    /// <summary>
+    /// Disposes the HTTP client, factory, and database container.
+    /// </summary>
+    public async Task DisposeAsync()
+    {
+        Client?.Dispose();
+        _factory?.Dispose();
+        await _dbContainer.DisposeAsync();
+    }
+
+    /// <summary>
+    /// Logs in and returns the access token.
+    /// </summary>
+    /// <param name="userName">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>The JWT access token.</returns>
+    private async Task<string> LoginAsync(string userName, string password)
+    {
+        var response = await Client.PostAsJsonAsync("/api/v1/auth/login", new { userName, password });
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return document.RootElement.GetProperty("accessToken").GetString()!;
+    }
+}
+
+/// <summary>
+/// Factory that points the API at the Testcontainers database.
+/// </summary>
+public sealed class ApiFactory : WebApplicationFactory<Program>
+{
+    /// <summary>
+    /// The container connection string.
+    /// </summary>
+    private readonly string _connectionString;
+
+    /// <summary>
+    /// Initializes the factory.
+    /// </summary>
+    /// <param name="connectionString">The container connection string.</param>
+    public ApiFactory(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    /// <summary>
+    /// Configures the test host environment and database settings.
+    /// </summary>
+    /// <param name="builder">The web host builder.</param>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:DefaultConnection", _connectionString);
+        builder.UseSetting("DatabaseSettings:AutoMigrate", "true");
+        builder.UseSetting("DatabaseSettings:AutoSeed", "true");
+        base.ConfigureWebHost(builder);
+    }
+}

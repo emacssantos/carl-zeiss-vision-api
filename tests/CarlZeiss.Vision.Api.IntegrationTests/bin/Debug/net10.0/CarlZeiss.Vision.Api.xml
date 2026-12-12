@@ -1,0 +1,2036 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>CarlZeiss.Vision.Api</name>
+    </assembly>
+    <members>
+        <member name="T:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand">
+            <summary>
+            Represents the data required to create a product.
+            </summary>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+            <param name="InitialStock">The initial available stock quantity.</param>
+            <remarks>
+            Keeping commands in the business layer prevents BL services from depending on HTTP DTO types declared in SL.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand.#ctor(System.String,System.String,System.Decimal,System.Int32,System.Int32)">
+            <summary>
+            Represents the data required to create a product.
+            </summary>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+            <param name="InitialStock">The initial available stock quantity.</param>
+            <remarks>
+            Keeping commands in the business layer prevents BL services from depending on HTTP DTO types declared in SL.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand.Name">
+            <summary>The unique product name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand.Description">
+            <summary>An optional product description.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand.Price">
+            <summary>The unit price.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand.ProductTypeId">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.CreateProductCommand.InitialStock">
+            <summary>The initial available stock quantity.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand">
+            <summary>
+            Represents the data required to update a product catalogue record.
+            </summary>
+            <param name="Id">The product identifier.</param>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand.#ctor(System.Int32,System.String,System.String,System.Decimal,System.Int32)">
+            <summary>
+            Represents the data required to update a product catalogue record.
+            </summary>
+            <param name="Id">The product identifier.</param>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand.Id">
+            <summary>The product identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand.Name">
+            <summary>The unique product name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand.Description">
+            <summary>An optional product description.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand.Price">
+            <summary>The unit price.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand.ProductTypeId">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Models.LoginCommand">
+            <summary>
+            Represents a login attempt.
+            </summary>
+            <param name="UserName">The username.</param>
+            <param name="Password">The plain-text password supplied only for this authentication request.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Models.LoginCommand.#ctor(System.String,System.String)">
+            <summary>
+            Represents a login attempt.
+            </summary>
+            <param name="UserName">The username.</param>
+            <param name="Password">The plain-text password supplied only for this authentication request.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.LoginCommand.UserName">
+            <summary>The username.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.LoginCommand.Password">
+            <summary>The plain-text password supplied only for this authentication request.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Models.ProductTypeResult">
+            <summary>
+            Represents a product-type snapshot returned by the business layer and stored in the cache.
+            </summary>
+            <param name="Id">The product type identifier.</param>
+            <param name="Name">The product type name.</param>
+            <param name="Description">The optional product type description.</param>
+            <remarks>
+            A simple immutable snapshot is cached instead of the EF entity because HybridCache serializes cached values;
+            entities with private constructors/setters and navigation graphs are not suitable cache payloads.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Models.ProductTypeResult.#ctor(System.Int32,System.String,System.String)">
+            <summary>
+            Represents a product-type snapshot returned by the business layer and stored in the cache.
+            </summary>
+            <param name="Id">The product type identifier.</param>
+            <param name="Name">The product type name.</param>
+            <param name="Description">The optional product type description.</param>
+            <remarks>
+            A simple immutable snapshot is cached instead of the EF entity because HybridCache serializes cached values;
+            entities with private constructors/setters and navigation graphs are not suitable cache payloads.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.ProductTypeResult.Id">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.ProductTypeResult.Name">
+            <summary>The product type name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Models.ProductTypeResult.Description">
+            <summary>The optional product type description.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult">
+            <summary>
+            Represents a successful login containing the JWT and public user information.
+            </summary>
+            <param name="AccessToken">The encoded JWT access token.</param>
+            <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
+            <param name="UserId">The authenticated user identifier.</param>
+            <param name="UserName">The authenticated username.</param>
+            <param name="Role">The authenticated user role.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult.#ctor(System.String,System.DateTime,System.Int32,System.String,System.String)">
+            <summary>
+            Represents a successful login containing the JWT and public user information.
+            </summary>
+            <param name="AccessToken">The encoded JWT access token.</param>
+            <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
+            <param name="UserId">The authenticated user identifier.</param>
+            <param name="UserName">The authenticated username.</param>
+            <param name="Role">The authenticated user role.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult.AccessToken">
+            <summary>The encoded JWT access token.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult.ExpiresAtUtc">
+            <summary>The token expiry timestamp in UTC.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult.UserId">
+            <summary>The authenticated user identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult.UserName">
+            <summary>The authenticated username.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.BL.Services.AuthLoginResult.Role">
+            <summary>The authenticated user role.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Services.IAuthService">
+            <summary>
+            Defines authentication operations.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IAuthService.LoginAsync(CarlZeiss.Vision.Api.BL.Models.LoginCommand,System.Threading.CancellationToken)">
+            <summary>
+            Authenticates a user and creates an access token when the credentials are valid.
+            </summary>
+            <param name="command">The login command.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>A successful login result or an authentication/validation failure.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Services.AuthService">
+            <summary>
+            Implements database-backed username/password authentication.
+            </summary>
+            <remarks>
+            The service loads the user row, verifies the supplied password against the stored PBKDF2 hash and per-user salt,
+            and only then creates a JWT. Unknown users, inactive users, and wrong passwords intentionally receive the same
+            generic invalid-credentials failure.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.AuthService._userRepository">
+            <summary>
+            The user repository.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.AuthService._passwordHasher">
+            <summary>
+            The password hasher.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.AuthService._jwtTokenService">
+            <summary>
+            The JWT token service.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.AuthService._validator">
+            <summary>
+            The login validator.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.AuthService._logger">
+            <summary>
+            The logger.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.AuthService.#ctor(CarlZeiss.Vision.Api.DL.Repositories.IUserRepository,CarlZeiss.Vision.Api.Common.Security.IPasswordHasher,CarlZeiss.Vision.Api.Common.Security.IJwtTokenService,FluentValidation.IValidator{CarlZeiss.Vision.Api.BL.Models.LoginCommand},Microsoft.Extensions.Logging.ILogger{CarlZeiss.Vision.Api.BL.Services.AuthService})">
+            <summary>
+            Initializes the authentication service.
+            </summary>
+            <param name="userRepository">The user repository.</param>
+            <param name="passwordHasher">The password hasher.</param>
+            <param name="jwtTokenService">The JWT token service.</param>
+            <param name="validator">The login validator.</param>
+            <param name="logger">The logger.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.AuthService.LoginAsync(CarlZeiss.Vision.Api.BL.Models.LoginCommand,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Services.IProductService">
+            <summary>
+            Defines product business operations.
+            </summary>
+            <remarks>
+            Methods return <see cref="T:CarlZeiss.Vision.Api.Common.Errors.Result`1"/> for expected business failures so controllers can translate stable
+            <see cref="T:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes"/> values into HTTP responses without catching exceptions for normal flow.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.GetAllAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets all active products with product type and current stock.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The products ordered by name.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.GetByIdAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets an active product by identifier.
+            </summary>
+            <param name="id">The six-digit product identifier.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The product, or a not-found failure.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.CreateAsync(CarlZeiss.Vision.Api.BL.Models.CreateProductCommand,System.Threading.CancellationToken)">
+            <summary>
+            Creates a product after validation and uniqueness checks.
+            </summary>
+            <param name="command">The creation command.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The created product, or a validation/conflict failure.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.UpdateAsync(CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand,System.Threading.CancellationToken)">
+            <summary>
+            Updates a product catalogue record.
+            </summary>
+            <param name="command">The update command.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The updated product, or a validation/not-found/conflict failure.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.DeleteAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Deactivates a product instead of physically deleting it.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The deactivated product, or a not-found failure.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.DecrementStockAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Decrements available stock by a positive quantity.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="quantity">The positive quantity to remove.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The updated product, or a validation/not-found/insufficient-stock failure.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.IncrementStockAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Increments available stock by a positive quantity.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="quantity">The positive quantity to add.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The updated product, or a validation/not-found failure.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.SearchByNameAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Searches active products by a partial name match.
+            </summary>
+            <param name="name">The partial product name.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Matching products ordered by name.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.GetByStockRangeAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets active products whose available stock is within an inclusive range.
+            </summary>
+            <param name="minimum">The inclusive minimum stock.</param>
+            <param name="maximum">The inclusive maximum stock.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Products in the requested stock range.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.IProductService.GetProductTypesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets product types, using the cache because this is infrequently changing reference data.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Product types ordered by name.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Services.ProductService">
+            <summary>
+            Implements product business operations.
+            </summary>
+            <remarks>
+            The service validates commands, checks unique names and product types, delegates persistence to repositories,
+            and commits through <see cref="T:CarlZeiss.Vision.Api.DL.Repositories.IUnitOfWork"/>. Expected failures are returned as <see cref="T:CarlZeiss.Vision.Api.Common.Errors.Result`1"/> values.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._productRepository">
+            <summary>
+            The product repository.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._productTypeRepository">
+            <summary>
+            The product-type repository.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._unitOfWork">
+            <summary>
+            The unit of work used to commit repository changes.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._createValidator">
+            <summary>
+            The create-product validator.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._updateValidator">
+            <summary>
+            The update-product validator.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._cache">
+            <summary>
+            The hybrid cache used only for infrequently changing product-type reference data.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.BL.Services.ProductService._logger">
+            <summary>
+            The logger.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.#ctor(CarlZeiss.Vision.Api.DL.Repositories.IProductRepository,CarlZeiss.Vision.Api.DL.Repositories.IProductTypeRepository,CarlZeiss.Vision.Api.DL.Repositories.IUnitOfWork,FluentValidation.IValidator{CarlZeiss.Vision.Api.BL.Models.CreateProductCommand},FluentValidation.IValidator{CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand},Microsoft.Extensions.Caching.Hybrid.HybridCache,Microsoft.Extensions.Logging.ILogger{CarlZeiss.Vision.Api.BL.Services.ProductService})">
+            <summary>
+            Initializes the product service.
+            </summary>
+            <param name="productRepository">The product repository.</param>
+            <param name="productTypeRepository">The product-type repository.</param>
+            <param name="unitOfWork">The unit of work.</param>
+            <param name="createValidator">The create-product validator.</param>
+            <param name="updateValidator">The update-product validator.</param>
+            <param name="cache">The hybrid cache.</param>
+            <param name="logger">The logger.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.GetAllAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.GetByIdAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.CreateAsync(CarlZeiss.Vision.Api.BL.Models.CreateProductCommand,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.UpdateAsync(CarlZeiss.Vision.Api.BL.Models.UpdateProductCommand,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.DeleteAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.DecrementStockAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.IncrementStockAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.SearchByNameAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.GetByStockRangeAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.GetProductTypesAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.ProductTypeExistsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Determines whether a product type exists, using cached reference data.
+            </summary>
+            <param name="productTypeId">The product type identifier.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns><see langword="true"/> when the type exists.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.GetProductTypesFromCacheAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets product types from <see cref="T:Microsoft.Extensions.Caching.Hybrid.HybridCache"/> or loads them from the repository on a cache miss.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Product types ordered by name.</returns>
+            <remarks>
+            Product types are seeded reference data and are not modified in this iteration, so a bounded cache lifetime is safe.
+            Stock data is intentionally never cached.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.SaveWithConcurrencyHandlingAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Saves tracked product changes and translates concurrency failures into a result where the caller needs one.
+            </summary>
+            <param name="productId">The product identifier used for logging.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <remarks>
+            This helper is used only by deactivation, where the public error translation is handled by middleware if an
+            unexpected concurrency exception escapes. Keeping it private avoids duplicating save logic.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Services.ProductService.ValidationMessage(FluentValidation.Results.ValidationResult)">
+            <summary>
+            Builds a single client-readable message from FluentValidation failures.
+            </summary>
+            <param name="validationResult">The validation result.</param>
+            <returns>A semicolon-separated message.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Validators.CreateProductCommandValidator">
+            <summary>
+            Validates product-creation commands.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Validators.CreateProductCommandValidator.#ctor">
+            <summary>
+            Initializes the create-product validation rules.
+            </summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Validators.UpdateProductCommandValidator">
+            <summary>
+            Validates product-update commands.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Validators.UpdateProductCommandValidator.#ctor">
+            <summary>
+            Initializes the update-product validation rules.
+            </summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.BL.Validators.LoginCommandValidator">
+            <summary>
+            Validates login commands.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.BL.Validators.LoginCommandValidator.#ctor">
+            <summary>
+            Initializes the login validation rules.
+            </summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes">
+            <summary>
+            Defines stable application error codes returned across service boundaries.
+            </summary>
+            <remarks>
+            Codes are grouped by intended HTTP category: 1000-series client/business errors, 2000-series not-found errors,
+            3000-series conflicts, and 9999 for unexpected internal failures. Clients should rely on the code/title rather than
+            parsing free-text messages.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.None">
+            <summary>Indicates that no error occurred.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.ValidationFailed">
+            <summary>Indicates that request validation failed.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.InvalidCredentials">
+            <summary>Indicates that the supplied credentials are invalid.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.ProductNotFound">
+            <summary>Indicates that the requested product does not exist or is inactive.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.StockInsufficient">
+            <summary>Indicates that a stock decrement exceeds the available quantity.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.ProductAlreadyExists">
+            <summary>Indicates that a product with the same unique name already exists.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.ProductTypeNotFound">
+            <summary>Indicates that the referenced product type does not exist.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.InvalidStockQuantity">
+            <summary>Indicates that a stock quantity is invalid for the requested operation.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.ResourceNotFound">
+            <summary>Indicates that a generic resource was not found.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.ConcurrencyConflict">
+            <summary>Indicates that optimistic-concurrency or uniqueness state changed before saving.</summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes.InternalServerError">
+            <summary>Indicates an unexpected internal server failure.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Errors.ErrorCodeExtensions">
+            <summary>
+            Maps application error codes to HTTP status codes.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Errors.ErrorCodeExtensions.ToHttpStatusCode(CarlZeiss.Vision.Api.Common.Errors.ErrorCodes)">
+            <summary>
+            Gets the HTTP status code appropriate for an error code.
+            </summary>
+            <param name="errorCode">The application error code.</param>
+            <returns>The HTTP status code.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Errors.Result`1">
+            <summary>
+            Represents the outcome of an operation that can fail with a known <see cref="T:CarlZeiss.Vision.Api.Common.Errors.ErrorCodes"/> value.
+            </summary>
+            <typeparam name="T">The successful result type.</typeparam>
+            <remarks>
+            Services use this type for expected business failures instead of throwing exceptions. Unexpected failures still
+            bubble up to middleware so they are logged centrally.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Errors.Result`1.IsSuccess">
+            <summary>
+            Gets a value indicating whether the operation succeeded.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Errors.Result`1.Value">
+            <summary>
+            Gets the successful value, when <see cref="P:CarlZeiss.Vision.Api.Common.Errors.Result`1.IsSuccess"/> is <see langword="true"/>.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Errors.Result`1.ErrorCode">
+            <summary>
+            Gets the error code when the operation failed.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Errors.Result`1.ErrorMessage">
+            <summary>
+            Gets the human-readable error message when the operation failed.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Errors.Result`1.#ctor(`0,System.Boolean,CarlZeiss.Vision.Api.Common.Errors.ErrorCodes,System.String)">
+            <summary>
+            Initializes a result instance.
+            </summary>
+            <param name="value">The successful value.</param>
+            <param name="isSuccess">Whether the operation succeeded.</param>
+            <param name="errorCode">The error code.</param>
+            <param name="errorMessage">The error message.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Errors.Result`1.Success(`0)">
+            <summary>
+            Creates a successful result.
+            </summary>
+            <param name="value">The successful value.</param>
+            <returns>A successful result.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Errors.Result`1.Failure(CarlZeiss.Vision.Api.Common.Errors.ErrorCodes,System.String)">
+            <summary>
+            Creates a failed result.
+            </summary>
+            <param name="errorCode">The stable application error code.</param>
+            <param name="errorMessage">A human-readable explanation.</param>
+            <returns>A failed result.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Observability.AppDbHealthCheck">
+            <summary>
+            Checks that the application database can be reached.
+            </summary>
+            <remarks>
+            The check uses <c>Database.CanConnectAsync</c> so it validates connectivity without running a
+            domain query. It is exposed through the `/health` endpoint for Docker and load-balancer probes.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Observability.AppDbHealthCheck._context">
+            <summary>
+            The database context used only for the connectivity check.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Observability.AppDbHealthCheck.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext)">
+            <summary>
+            Initializes the health check.
+            </summary>
+            <param name="context">The EF Core context.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Observability.AppDbHealthCheck.CheckHealthAsync(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.SecuritySettings">
+            <summary>
+            Holds password-security configuration.
+            </summary>
+            <remarks>
+            <see cref="P:CarlZeiss.Vision.Api.Common.Security.SecuritySettings.PasswordPepper"/> is a global application salt/pepper. In this assessment it is supplied through
+            appsettings for local development; in production it must come from Vault, Azure Key Vault, AWS Secrets Manager,
+            or an equivalent secrets store and must never be committed as a real production secret.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.SecuritySettings.PasswordPepper">
+            <summary>
+            Gets or sets the global pepper combined with each password before hashing.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.SecuritySettings.PasswordIterations">
+            <summary>
+            Gets or sets the PBKDF2 iteration count.
+            </summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.JwtSettings">
+            <summary>
+            Holds JWT issuer, audience, signing, and lifetime configuration.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.JwtSettings.Issuer">
+            <summary>
+            Gets or sets the token issuer.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.JwtSettings.Audience">
+            <summary>
+            Gets or sets the expected token audience.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.JwtSettings.SigningKey">
+            <summary>
+            Gets or sets the symmetric signing key.
+            </summary>
+            <remarks>
+            For local assessment this value lives in appsettings; production deployments must load it from a secrets store.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.JwtSettings.AccessTokenMinutes">
+            <summary>
+            Gets or sets the access-token lifetime in minutes.
+            </summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.AuthToken">
+            <summary>
+            Represents an issued JWT access token and its expiry.
+            </summary>
+            <param name="AccessToken">The encoded JWT.</param>
+            <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.AuthToken.#ctor(System.String,System.DateTime)">
+            <summary>
+            Represents an issued JWT access token and its expiry.
+            </summary>
+            <param name="AccessToken">The encoded JWT.</param>
+            <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.AuthToken.AccessToken">
+            <summary>The encoded JWT.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.Common.Security.AuthToken.ExpiresAtUtc">
+            <summary>The token expiry timestamp in UTC.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.IPasswordHasher">
+            <summary>
+            Defines password hashing operations using a per-user salt and a global application pepper.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.IPasswordHasher.GenerateSalt">
+            <summary>
+            Generates a new random per-user salt.
+            </summary>
+            <returns>A Base64-encoded salt.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.IPasswordHasher.HashPassword(System.String,System.String)">
+            <summary>
+            Hashes a password with the given per-user salt and the configured global pepper.
+            </summary>
+            <param name="password">The plain-text password supplied only at login/registration time.</param>
+            <param name="salt">The Base64-encoded per-user salt stored on the user row.</param>
+            <returns>A Base64-encoded PBKDF2 hash.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.IPasswordHasher.VerifyPassword(System.String,System.String,System.String)">
+            <summary>
+            Verifies a password against a stored hash using a fixed-time comparison.
+            </summary>
+            <param name="password">The password supplied at login.</param>
+            <param name="salt">The Base64-encoded per-user salt stored on the user row.</param>
+            <param name="expectedHash">The Base64-encoded stored hash.</param>
+            <returns><see langword="true"/> when the password matches; otherwise <see langword="false"/>.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.PasswordHasher">
+            <summary>
+            Implements PBKDF2-HMAC-SHA256 password hashing.
+            </summary>
+            <remarks>
+            The per-user salt is generated independently for every user and stored in the database. The global pepper
+            remains only in configuration/secrets and is never persisted with the user row.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Security.PasswordHasher._passwordPepper">
+            <summary>
+            The configured global pepper.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Security.PasswordHasher._iterations">
+            <summary>
+            The PBKDF2 iteration count.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.PasswordHasher.#ctor(Microsoft.Extensions.Options.IOptions{CarlZeiss.Vision.Api.Common.Security.SecuritySettings})">
+            <summary>
+            Initializes the password hasher from configuration.
+            </summary>
+            <param name="settings">The security settings.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.PasswordHasher.#ctor(System.String,System.Int32)">
+            <summary>
+            Initializes the password hasher with explicit values. This constructor is also useful in unit tests.
+            </summary>
+            <param name="passwordPepper">The global application pepper.</param>
+            <param name="iterations">The PBKDF2 iteration count.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.PasswordHasher.GenerateSalt">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.PasswordHasher.HashPassword(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.PasswordHasher.VerifyPassword(System.String,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.IJwtTokenService">
+            <summary>
+            Defines JWT creation for authenticated users.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.IJwtTokenService.GenerateToken(CarlZeiss.Vision.Api.DM.Entities.User)">
+            <summary>
+            Creates a signed JWT for a user.
+            </summary>
+            <param name="user">The authenticated user.</param>
+            <returns>The encoded token and expiry.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.Common.Security.JwtTokenService">
+            <summary>
+            Creates signed JWT access tokens.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.Common.Security.JwtTokenService._settings">
+            <summary>
+            The JWT configuration.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.JwtTokenService.#ctor(Microsoft.Extensions.Options.IOptions{CarlZeiss.Vision.Api.Common.Security.JwtSettings})">
+            <summary>
+            Initializes the token service.
+            </summary>
+            <param name="settings">The JWT settings.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.Common.Security.JwtTokenService.GenerateToken(CarlZeiss.Vision.Api.DM.Entities.User)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Context.AppDbContext">
+            <summary>
+            EF Core database context for the Carl Zeiss Vision API.
+            </summary>
+            <remarks>
+            The context exposes the agreed aggregates through typed sets. Business services do not consume this context
+            directly; they use repositories from the data layer instead.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Context.AppDbContext.#ctor(Microsoft.EntityFrameworkCore.DbContextOptions{CarlZeiss.Vision.Api.DL.Context.AppDbContext})">
+            <summary>
+            Initializes the database context with EF Core options.
+            </summary>
+            <param name="options">The context options.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DL.Context.AppDbContext.Products">
+            <summary>
+            Gets or sets the products table.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DL.Context.AppDbContext.ProductTypes">
+            <summary>
+            Gets or sets the product types table.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DL.Context.AppDbContext.ProductInventories">
+            <summary>
+            Gets or sets the product inventory table.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DL.Context.AppDbContext.Users">
+            <summary>
+            Gets or sets the users table.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Context.AppDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <summary>
+            Configures sequences and applies all entity configurations in this assembly.
+            </summary>
+            <param name="modelBuilder">The model builder.</param>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Context.AppDbContextDesignTimeFactory">
+            <summary>
+            Creates an <see cref="T:CarlZeiss.Vision.Api.DL.Context.AppDbContext"/> for EF Core design-time operations such as migrations.
+            </summary>
+            <remarks>
+            Design-time creation must not start the web host or attempt a runtime migration. The connection string is read
+            from the environment when available and otherwise uses the local Docker SQL Server default.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Context.AppDbContextDesignTimeFactory.CreateDbContext(System.String[])">
+            <summary>
+            Creates a context using the local-development SQL Server connection string.
+            </summary>
+            <param name="args">Command-line arguments supplied by EF Core tools.</param>
+            <returns>A configured database context.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1">
+            <summary>
+            Defines common persistence operations for an entity type.
+            </summary>
+            <typeparam name="T">The entity type handled by the repository.</typeparam>
+            <remarks>
+            Business services depend on this abstraction instead of EF Core types such as <see cref="T:Microsoft.EntityFrameworkCore.DbSet`1"/>.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.GetByIdAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets an entity by its primary key.
+            </summary>
+            <param name="id">The primary-key value.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The entity, or <see langword="null"/> when it was not found.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.GetAllAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets all entities without change tracking.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>All entities.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.FindAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
+            <summary>
+            Finds the first entity matching a predicate without change tracking.
+            </summary>
+            <param name="predicate">The predicate used to select the entity.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The matching entity, or <see langword="null"/> when none matches.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.ExistsAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
+            <summary>
+            Determines whether any entity matches a predicate.
+            </summary>
+            <param name="predicate">The predicate to evaluate.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns><see langword="true"/> when a match exists; otherwise <see langword="false"/>.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.AddAsync(`0,System.Threading.CancellationToken)">
+            <summary>
+            Adds a new entity to the context.
+            </summary>
+            <param name="entity">The entity to add.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The tracked entity.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.Update(`0)">
+            <summary>
+            Marks an entity as updated.
+            </summary>
+            <param name="entity">The entity to update.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1.Remove(`0)">
+            <summary>
+            Marks an entity for deletion.
+            </summary>
+            <param name="entity">The entity to remove.</param>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.Repository`1">
+            <summary>
+            Provides the default EF Core implementation of <see cref="T:CarlZeiss.Vision.Api.DL.Repositories.IRepository`1"/>.
+            </summary>
+            <typeparam name="T">The entity type handled by the repository.</typeparam>
+            <remarks>
+            Derived repositories should add only domain-specific queries and reuse these common operations.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext)">
+            <summary>
+            Initializes the repository with a database context.
+            </summary>
+            <param name="context">The EF Core context shared by the current unit of work.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.Context">
+            <summary>
+            Gets the EF Core context used by this repository.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.DbSet">
+            <summary>
+            Gets the EF Core set for the entity type.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.GetByIdAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.GetAllAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.FindAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.ExistsAsync(System.Linq.Expressions.Expression{System.Func{`0,System.Boolean}},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.AddAsync(`0,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.Update(`0)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.Repository`1.Remove(`0)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.IUnitOfWork">
+            <summary>
+            Defines a unit of work that commits changes made by repositories in one operation.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IUnitOfWork.SaveChangesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Saves all pending changes.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The number of state entries written to the database.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.UnitOfWork">
+            <summary>
+            Implements <see cref="T:CarlZeiss.Vision.Api.DL.Repositories.IUnitOfWork"/> using the scoped EF Core context.
+            </summary>
+            <remarks>
+            Repositories and the unit of work must share the same scoped <see cref="T:CarlZeiss.Vision.Api.DL.Context.AppDbContext"/> instance within a request.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Repositories.UnitOfWork._context">
+            <summary>
+            The EF Core context.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.UnitOfWork.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext)">
+            <summary>
+            Initializes the unit of work.
+            </summary>
+            <param name="context">The scoped EF Core context.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.UnitOfWork.SaveChangesAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.IProductRepository">
+            <summary>
+            Defines product-specific persistence operations.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IProductRepository.GetAllWithInventoryAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets all active products with inventory and type, without change tracking.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Active products ordered by name.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IProductRepository.GetByIdWithInventoryAsync(System.Int32,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Gets an active product with inventory and type for reading or updating.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="trackChanges">Whether the returned graph should be tracked by EF Core.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The product, or <see langword="null"/> when it was not found.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IProductRepository.NameExistsAsync(System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            Determines whether an active product already uses a name.
+            </summary>
+            <param name="name">The product name to check.</param>
+            <param name="excludingProductId">An optional product identifier to exclude during updates.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns><see langword="true"/> when the name is already used; otherwise <see langword="false"/>.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IProductRepository.SearchByNameAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Searches active products whose names contain the supplied partial text.
+            </summary>
+            <param name="name">The partial name text.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Matching active products ordered by name.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IProductRepository.GetByStockRangeAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets active products whose available stock is within an inclusive range.
+            </summary>
+            <param name="minimum">The inclusive minimum stock.</param>
+            <param name="maximum">The inclusive maximum stock.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Products in the stock range ordered by name.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository">
+            <summary>
+            Implements product-specific queries using EF Core.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext)">
+            <summary>
+            Initializes the product repository.
+            </summary>
+            <param name="context">The scoped EF Core context.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository.GetAllWithInventoryAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository.GetByIdWithInventoryAsync(System.Int32,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository.NameExistsAsync(System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository.SearchByNameAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductRepository.GetByStockRangeAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.IUserRepository">
+            <summary>
+            Defines user-specific persistence operations.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IUserRepository.GetByUserNameAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets a user by username without change tracking.
+            </summary>
+            <param name="userName">The username to find.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The user, or <see langword="null"/> when it was not found.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.UserRepository">
+            <summary>
+            Implements user-specific queries using EF Core.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.UserRepository.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext)">
+            <summary>
+            Initializes the user repository.
+            </summary>
+            <param name="context">The scoped EF Core context.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.UserRepository.GetByUserNameAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.IProductTypeRepository">
+            <summary>
+            Defines product-type persistence operations.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.IProductTypeRepository.GetAllOrderedAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets all product types ordered by name without change tracking.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Product types ordered by name.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Repositories.ProductTypeRepository">
+            <summary>
+            Implements product-type queries using EF Core.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductTypeRepository.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext)">
+            <summary>
+            Initializes the product-type repository.
+            </summary>
+            <param name="context">The scoped EF Core context.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Repositories.ProductTypeRepository.GetAllOrderedAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService">
+            <summary>
+            Applies EF Core migrations and optional seeding when the host starts.
+            </summary>
+            <remarks>
+            Initialization runs in <see cref="M:Microsoft.Extensions.Hosting.IHostedService.StartAsync(System.Threading.CancellationToken)"/> so it completes before the host starts serving
+            requests. Putting this work in a hosted service also avoids awaiting database work in top-level Program
+            statements, which can deadlock when the host is created by <c>WebApplicationFactory</c> in integration tests.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService._scopeFactory">
+            <summary>
+            The service provider used to create a scope for the scoped database services.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService._configuration">
+            <summary>
+            The application configuration.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService._logger">
+            <summary>
+            The logger.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Configuration.IConfiguration,Microsoft.Extensions.Logging.ILogger{CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService})">
+            <summary>
+            Initializes the database initialization service.
+            </summary>
+            <param name="scopeFactory">The scope factory.</param>
+            <param name="configuration">The application configuration.</param>
+            <param name="logger">The logger.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService.StartAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DatabaseInitializationService.StopAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder">
+            <summary>
+            Seeds reference data, assessment users, and sample products.
+            </summary>
+            <remarks>
+            Seeding is idempotent: each section runs only when its table is empty. Product identifiers are left unset so the
+            SQL Server sequence allocates the six-digit values. User passwords are assessment-only values; even when users share
+            the same password, each row receives a distinct random salt and therefore a distinct hash.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder._context">
+            <summary>
+            The EF Core context.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder._passwordHasher">
+            <summary>
+            The password hasher used for seeded users.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder._logger">
+            <summary>
+            The logger.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder.#ctor(CarlZeiss.Vision.Api.DL.Context.AppDbContext,CarlZeiss.Vision.Api.Common.Security.IPasswordHasher,Microsoft.Extensions.Logging.ILogger{CarlZeiss.Vision.Api.DL.Seeding.DbSeeder})">
+            <summary>
+            Initializes the seeder.
+            </summary>
+            <param name="context">The EF Core context.</param>
+            <param name="passwordHasher">The password hasher.</param>
+            <param name="logger">The logger.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder.SeedAsync(System.Threading.CancellationToken)">
+            <summary>
+            Seeds product types, users, and sample products when their tables are empty.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder.SeedProductTypesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Seeds the reference product types.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder.SeedUsersAsync(System.Threading.CancellationToken)">
+            <summary>
+            Seeds assessment users with distinct per-user salts.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <remarks>
+            The shared assessment password is intentional for local testing only and must be changed in any real deployment.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder.SeedProductsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Seeds sample products and inventory when the products table is empty.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DL.Seeding.DbSeeder.CreateSeedUser(System.String,System.String,System.String)">
+            <summary>
+            Creates a seeded user with a newly generated random salt.
+            </summary>
+            <param name="userName">The username.</param>
+            <param name="role">The role.</param>
+            <param name="password">The assessment password.</param>
+            <returns>The seeded user.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Configurations.ProductConfiguration">
+            <summary>
+            Configures the <see cref="T:CarlZeiss.Vision.Api.DM.Entities.Product"/> entity.
+            </summary>
+            <remarks>
+            Product identifiers are generated by a SQL Server sequence so concurrent API instances cannot generate duplicates.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Configurations.ProductConfiguration.Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{CarlZeiss.Vision.Api.DM.Entities.Product})">
+            <summary>
+            Configures the product table, sequence-generated key, column sizes, and indexes.
+            </summary>
+            <param name="builder">The entity type builder.</param>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Configurations.ProductTypeConfiguration">
+            <summary>
+            Configures the <see cref="T:CarlZeiss.Vision.Api.DM.Entities.ProductType"/> reference-data entity.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Configurations.ProductTypeConfiguration.Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{CarlZeiss.Vision.Api.DM.Entities.ProductType})">
+            <summary>
+            Configures the product-type table and its unique name index.
+            </summary>
+            <param name="builder">The entity type builder.</param>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Configurations.ProductInventoryConfiguration">
+            <summary>
+            Configures the <see cref="T:CarlZeiss.Vision.Api.DM.Entities.ProductInventory"/> entity.
+            </summary>
+            <remarks>
+            The product identifier is both the primary key and foreign key, enforcing exactly one inventory row per product.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Configurations.ProductInventoryConfiguration.Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{CarlZeiss.Vision.Api.DM.Entities.ProductInventory})">
+            <summary>
+            Configures the inventory table and its optimistic-concurrency token.
+            </summary>
+            <param name="builder">The entity type builder.</param>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Configurations.UserConfiguration">
+            <summary>
+            Configures the <see cref="T:CarlZeiss.Vision.Api.DM.Entities.User"/> entity.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Configurations.UserConfiguration.Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{CarlZeiss.Vision.Api.DM.Entities.User})">
+            <summary>
+            Configures the users table, unique username index, and credential column sizes.
+            </summary>
+            <param name="builder">The entity type builder.</param>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Configurations.ModelBuilderExtensions">
+            <summary>
+            Provides shared EF Core model extensions for database sequences.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Configurations.ModelBuilderExtensions.HasProductIdSequence(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <summary>
+            Registers the SQL Server sequence used to generate unique six-digit product identifiers.
+            </summary>
+            <param name="modelBuilder">The model builder being configured.</param>
+            <returns>The same model builder for fluent chaining.</returns>
+            <remarks>
+            The sequence starts at 100000 and ends at 999999 without cycling. A database sequence is safe across
+            multiple API instances because the database atomically allocates each next value.
+            </remarks>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Entities.ProductType">
+            <summary>
+            Represents a reference-data category used to classify products.
+            </summary>
+            <remarks>
+            Product types are expected to be seeded and changed infrequently, so reads can be cached safely.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductType.Id">
+            <summary>
+            Gets the unique product-type identifier.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductType.Name">
+            <summary>
+            Gets the display name of the product type.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductType.Description">
+            <summary>
+            Gets an optional description explaining which products belong to this type.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductType.Products">
+            <summary>
+            Gets the products assigned to this type.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.ProductType.Create(System.String,System.String)">
+            <summary>
+            Creates a new product type.
+            </summary>
+            <param name="name">The unique display name.</param>
+            <param name="description">An optional description.</param>
+            <returns>The new product type.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.ProductType.#ctor">
+            <summary>
+            Creates an instance for EF Core materialization and seeding scenarios.
+            </summary>
+            <remarks>
+            This constructor is private so application code creates entities through factory methods.
+            </remarks>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Entities.Product">
+            <summary>
+            Represents a product in the catalogue.
+            </summary>
+            <remarks>
+            The identifier is a six-digit value generated by a SQL Server sequence. Catalogue data lives here,
+            while volatile stock state is deliberately stored in <see cref="P:CarlZeiss.Vision.Api.DM.Entities.Product.ProductInventory"/>.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.Id">
+            <summary>
+            Gets the unique six-digit product identifier generated by the database sequence.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.Name">
+            <summary>
+            Gets the product name.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.Description">
+            <summary>
+            Gets the optional product description.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.Price">
+            <summary>
+            Gets the unit price.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.ProductTypeId">
+            <summary>
+            Gets the foreign key to the product type.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.ProductType">
+            <summary>
+            Gets the product type assigned to this product.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.ProductInventory">
+            <summary>
+            Gets the inventory record holding the current stock for this product.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.CreatedAt">
+            <summary>
+            Gets the creation timestamp in UTC.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.UpdatedAt">
+            <summary>
+            Gets the last update timestamp in UTC, if the product has been updated.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.Product.IsActive">
+            <summary>
+            Gets a value indicating whether the product is active and available through the API.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.Product.Create(System.String,System.String,System.Decimal,System.Int32,System.Int32)">
+            <summary>
+            Creates a new product together with its initial inventory record.
+            </summary>
+            <param name="name">The product name.</param>
+            <param name="description">An optional product description.</param>
+            <param name="price">The unit price.</param>
+            <param name="productTypeId">The product type identifier.</param>
+            <param name="initialStock">The initial available stock quantity.</param>
+            <returns>The new product.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.Product.UpdateDetails(System.String,System.String,System.Decimal,System.Int32)">
+            <summary>
+            Updates mutable catalogue fields.
+            </summary>
+            <param name="name">The new product name.</param>
+            <param name="description">The new optional description.</param>
+            <param name="price">The new unit price.</param>
+            <param name="productTypeId">The new product type identifier.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.Product.Deactivate">
+            <summary>
+            Marks the product as inactive.
+            </summary>
+            <remarks>
+            Deactivation is preferred over physical deletion so historical references remain valid.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.Product.#ctor">
+            <summary>
+            Creates an instance for EF Core materialization.
+            </summary>
+            <remarks>
+            This constructor is private so application code creates entities through factory methods.
+            </remarks>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Entities.ProductInventory">
+            <summary>
+            Stores the current stock state for a product.
+            </summary>
+            <remarks>
+            Keeping inventory separate from the catalogue allows stock changes to update a small, concurrency-checked row
+            without rewriting product catalogue data.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.ProductId">
+            <summary>
+            Gets the product identifier. This is both the primary key and the foreign key to <see cref="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.Product"/>.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.Product">
+            <summary>
+            Gets the associated product, if the navigation has been loaded.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.QuantityAvailable">
+            <summary>
+            Gets the quantity currently available for sale.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.QuantityReserved">
+            <summary>
+            Gets the quantity reserved for future workflows. It is included now to avoid a structural change later.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.RowVersion">
+            <summary>
+            Gets the database row-version token used for optimistic concurrency checks.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.LastUpdatedAt">
+            <summary>
+            Gets the timestamp of the last stock change in UTC.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.Create(System.Int32)">
+            <summary>
+            Creates an inventory record with an initial available quantity.
+            </summary>
+            <param name="initialQuantity">The initial available quantity.</param>
+            <returns>The new inventory record.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.IncrementStock(System.Int32)">
+            <summary>
+            Increments the available stock by the specified quantity.
+            </summary>
+            <param name="quantity">The positive quantity to add.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.DecrementStock(System.Int32)">
+            <summary>
+            Decrements the available stock by the specified quantity.
+            </summary>
+            <param name="quantity">The positive quantity to remove.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.ProductInventory.#ctor">
+            <summary>
+            Creates an instance for EF Core materialization.
+            </summary>
+            <remarks>
+            This constructor is private so application code creates entities through factory methods.
+            </remarks>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.DM.Entities.User">
+            <summary>
+            Represents an application user.
+            </summary>
+            <remarks>
+            Passwords are never stored in plain text. <see cref="P:CarlZeiss.Vision.Api.DM.Entities.User.PasswordHash"/> is derived using the per-user
+            <see cref="P:CarlZeiss.Vision.Api.DM.Entities.User.Salt"/> together with the global pepper configured in the application. Full user CRUD is deferred
+            to a future iteration; this entity currently supports seeded users and login.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.Id">
+            <summary>
+            Gets the unique user identifier.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.UserName">
+            <summary>
+            Gets the login username. Usernames are unique.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.Role">
+            <summary>
+            Gets the application role used for JWT claims and authorization checks.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.PasswordHash">
+            <summary>
+            Gets the PBKDF2 password hash encoded as Base64.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.Salt">
+            <summary>
+            Gets the random per-user salt encoded as Base64.
+            </summary>
+            <remarks>
+            The global pepper from configuration is not stored in the database and must not be confused with this value.
+            </remarks>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.IsActive">
+            <summary>
+            Gets a value indicating whether the user can still authenticate.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.CreatedAt">
+            <summary>
+            Gets the creation timestamp in UTC.
+            </summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.DM.Entities.User.UpdatedAt">
+            <summary>
+            Gets the last update timestamp in UTC, if applicable.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.User.Create(System.String,System.String,System.String,System.String)">
+            <summary>
+            Creates a user from an already computed password hash and per-user salt.
+            </summary>
+            <param name="userName">The login username.</param>
+            <param name="role">The application role.</param>
+            <param name="passwordHash">The Base64-encoded PBKDF2 hash.</param>
+            <param name="salt">The Base64-encoded per-user salt.</param>
+            <returns>The new user.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.User.Deactivate">
+            <summary>
+            Marks the user as inactive so login is rejected.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.DM.Entities.User.#ctor">
+            <summary>
+            Creates an instance for EF Core materialization.
+            </summary>
+            <remarks>
+            This constructor is private so application code creates entities through factory methods.
+            </remarks>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.Controllers.AuthController">
+            <summary>
+            Exposes authentication endpoints.
+            </summary>
+            <remarks>
+            This iteration supports login for seeded database users. Full user CRUD is intentionally deferred to a future
+            iteration, as recorded in DECISIONS.md.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.SL.Controllers.AuthController._authService">
+            <summary>
+            The authentication service.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.AuthController.#ctor(CarlZeiss.Vision.Api.BL.Services.IAuthService)">
+            <summary>
+            Initializes the controller.
+            </summary>
+            <param name="authService">The authentication service.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.AuthController.Login(CarlZeiss.Vision.Api.SL.DTOs.LoginRequest,System.Threading.CancellationToken)">
+            <summary>
+            Authenticates a user and returns a JWT access token.
+            </summary>
+            <param name="request">The login request.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The access token and public user information.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.Controllers.ProductTypesController">
+            <summary>
+            Exposes cached product-type reference data for frontend selection lists.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.SL.Controllers.ProductTypesController._productService">
+            <summary>
+            The product service.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductTypesController.#ctor(CarlZeiss.Vision.Api.BL.Services.IProductService)">
+            <summary>
+            Initializes the controller.
+            </summary>
+            <param name="productService">The product service.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductTypesController.GetAll(System.Threading.CancellationToken)">
+            <summary>
+            Gets all product types ordered by name.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Product types from cache or database.</returns>
+            <remarks>
+            Product types are seeded reference data in this iteration. The business layer reads them through HybridCache;
+            stock quantities are never served from this endpoint or cache.
+            </remarks>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.Controllers.ProductsController">
+            <summary>
+            Exposes product catalogue and stock endpoints.
+            </summary>
+            <remarks>
+            Controllers translate HTTP requests into business commands, delegate all business rules to BL services, and map
+            entities to response DTOs that include current available stock.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.SL.Controllers.ProductsController._productService">
+            <summary>
+            The product service.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.#ctor(CarlZeiss.Vision.Api.BL.Services.IProductService)">
+            <summary>
+            Initializes the controller.
+            </summary>
+            <param name="productService">The product service.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.GetAll(System.Threading.CancellationToken)">
+            <summary>
+            Gets all active products including available stock.
+            </summary>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>All active products ordered by name.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.GetById(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets one active product by its six-digit identifier.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The product including available stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.Create(CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest,System.Threading.CancellationToken)">
+            <summary>
+            Creates a product with validated catalogue data and initial stock.
+            </summary>
+            <param name="request">The creation request.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The created product including its generated six-digit identifier and stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.Update(System.Int32,CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest,System.Threading.CancellationToken)">
+            <summary>
+            Updates the catalogue data of an existing product.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="request">The update request.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>The updated product including available stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Deactivates a product.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>No content when deactivation succeeds.</returns>
+            <remarks>
+            The assessment calls this DELETE, but the implementation deactivates the row to preserve referential history.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.DecrementStock(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Decrements available stock by the specified quantity.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="quantity">The positive quantity to remove.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>OK with the updated product and remaining stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.AddToStock(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Adds stock by the specified quantity.
+            </summary>
+            <param name="id">The product identifier.</param>
+            <param name="quantity">The positive quantity to add.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>OK with the updated product and new stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.SearchByName(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Searches active products by partial name.
+            </summary>
+            <param name="name">The partial name text.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Matching products including available stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Controllers.ProductsController.GetByStockLevel(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets active products within an inclusive available-stock range.
+            </summary>
+            <param name="min">The inclusive minimum stock.</param>
+            <param name="max">The inclusive maximum stock.</param>
+            <param name="cancellationToken">A cancellation token.</param>
+            <returns>Products in the requested stock range.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest">
+            <summary>
+            Represents the HTTP request body for creating a product.
+            </summary>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+            <param name="InitialStock">The initial available stock quantity.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest.#ctor(System.String,System.String,System.Decimal,System.Int32,System.Int32)">
+            <summary>
+            Represents the HTTP request body for creating a product.
+            </summary>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+            <param name="InitialStock">The initial available stock quantity.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest.Name">
+            <summary>The unique product name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest.Description">
+            <summary>An optional product description.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest.Price">
+            <summary>The unit price.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest.ProductTypeId">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.CreateProductRequest.InitialStock">
+            <summary>The initial available stock quantity.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest">
+            <summary>
+            Represents the HTTP request body for updating a product.
+            </summary>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest.#ctor(System.String,System.String,System.Decimal,System.Int32)">
+            <summary>
+            Represents the HTTP request body for updating a product.
+            </summary>
+            <param name="Name">The unique product name.</param>
+            <param name="Description">An optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest.Name">
+            <summary>The unique product name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest.Description">
+            <summary>An optional product description.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest.Price">
+            <summary>The unit price.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.UpdateProductRequest.ProductTypeId">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.LoginRequest">
+            <summary>
+            Represents an HTTP login request.
+            </summary>
+            <param name="UserName">The username.</param>
+            <param name="Password">The plain-text password sent only over the login request.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.LoginRequest.#ctor(System.String,System.String)">
+            <summary>
+            Represents an HTTP login request.
+            </summary>
+            <param name="UserName">The username.</param>
+            <param name="Password">The plain-text password sent only over the login request.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginRequest.UserName">
+            <summary>The username.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginRequest.Password">
+            <summary>The plain-text password sent only over the login request.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse">
+            <summary>
+            Represents a product returned by the API, including current available stock.
+            </summary>
+            <param name="Id">The six-digit product identifier.</param>
+            <param name="Name">The product name.</param>
+            <param name="Description">The optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+            <param name="ProductTypeName">The product type name.</param>
+            <param name="StockQuantity">The currently available stock quantity.</param>
+            <param name="IsActive">Whether the product is active.</param>
+            <param name="CreatedAt">The creation timestamp in UTC.</param>
+            <param name="UpdatedAt">The last update timestamp in UTC, if any.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.#ctor(System.Int32,System.String,System.String,System.Decimal,System.Int32,System.String,System.Int32,System.Boolean,System.DateTime,System.Nullable{System.DateTime})">
+            <summary>
+            Represents a product returned by the API, including current available stock.
+            </summary>
+            <param name="Id">The six-digit product identifier.</param>
+            <param name="Name">The product name.</param>
+            <param name="Description">The optional product description.</param>
+            <param name="Price">The unit price.</param>
+            <param name="ProductTypeId">The product type identifier.</param>
+            <param name="ProductTypeName">The product type name.</param>
+            <param name="StockQuantity">The currently available stock quantity.</param>
+            <param name="IsActive">Whether the product is active.</param>
+            <param name="CreatedAt">The creation timestamp in UTC.</param>
+            <param name="UpdatedAt">The last update timestamp in UTC, if any.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.Id">
+            <summary>The six-digit product identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.Name">
+            <summary>The product name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.Description">
+            <summary>The optional product description.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.Price">
+            <summary>The unit price.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.ProductTypeId">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.ProductTypeName">
+            <summary>The product type name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.StockQuantity">
+            <summary>The currently available stock quantity.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.IsActive">
+            <summary>Whether the product is active.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.CreatedAt">
+            <summary>The creation timestamp in UTC.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductResponse.UpdatedAt">
+            <summary>The last update timestamp in UTC, if any.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.ProductTypeResponse">
+            <summary>
+            Represents a product type returned by the API.
+            </summary>
+            <param name="Id">The product type identifier.</param>
+            <param name="Name">The product type name.</param>
+            <param name="Description">The optional product type description.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.ProductTypeResponse.#ctor(System.Int32,System.String,System.String)">
+            <summary>
+            Represents a product type returned by the API.
+            </summary>
+            <param name="Id">The product type identifier.</param>
+            <param name="Name">The product type name.</param>
+            <param name="Description">The optional product type description.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductTypeResponse.Id">
+            <summary>The product type identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductTypeResponse.Name">
+            <summary>The product type name.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.ProductTypeResponse.Description">
+            <summary>The optional product type description.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse">
+            <summary>
+            Represents a successful login response.
+            </summary>
+            <param name="AccessToken">The JWT access token.</param>
+            <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
+            <param name="UserId">The authenticated user identifier.</param>
+            <param name="UserName">The authenticated username.</param>
+            <param name="Role">The authenticated user role.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse.#ctor(System.String,System.DateTime,System.Int32,System.String,System.String)">
+            <summary>
+            Represents a successful login response.
+            </summary>
+            <param name="AccessToken">The JWT access token.</param>
+            <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
+            <param name="UserId">The authenticated user identifier.</param>
+            <param name="UserName">The authenticated username.</param>
+            <param name="Role">The authenticated user role.</param>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse.AccessToken">
+            <summary>The JWT access token.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse.ExpiresAtUtc">
+            <summary>The token expiry timestamp in UTC.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse.UserId">
+            <summary>The authenticated user identifier.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse.UserName">
+            <summary>The authenticated username.</summary>
+        </member>
+        <member name="P:CarlZeiss.Vision.Api.SL.DTOs.LoginResponse.Role">
+            <summary>The authenticated user role.</summary>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.DTOs.ProductMappingExtensions">
+            <summary>
+            Provides manual mappings from domain entities to API response DTOs.
+            </summary>
+            <remarks>
+            Manual mapping is deliberately small and explicit for this assessment and avoids hiding field selection behind
+            reflection-based configuration.
+            </remarks>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.ProductMappingExtensions.ToResponse(CarlZeiss.Vision.Api.DM.Entities.Product)">
+            <summary>
+            Maps a product entity to its API response.
+            </summary>
+            <param name="product">The product entity.</param>
+            <returns>The product response including available stock.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.ProductMappingExtensions.ToResponse(System.Collections.Generic.IEnumerable{CarlZeiss.Vision.Api.DM.Entities.Product})">
+            <summary>
+            Maps a collection of products to API responses.
+            </summary>
+            <param name="products">The product entities.</param>
+            <returns>The product responses.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.DTOs.ProductMappingExtensions.ToResponse(CarlZeiss.Vision.Api.DM.Entities.ProductType)">
+            <summary>
+            Maps a product type entity to its API response.
+            </summary>
+            <param name="productType">The product type entity.</param>
+            <returns>The product type response.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.Middleware.ApiProblem">
+            <summary>
+            Creates consistent RFC 7807 <see cref="T:Microsoft.AspNetCore.Mvc.ProblemDetails"/> responses from application errors.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Middleware.ApiProblem.Create(CarlZeiss.Vision.Api.Common.Errors.ErrorCodes,System.String)">
+            <summary>
+            Creates a problem-details payload for an error code and message.
+            </summary>
+            <param name="errorCode">The stable application error code.</param>
+            <param name="detail">The human-readable detail.</param>
+            <returns>The HTTP status code and problem-details instance.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Middleware.ApiProblem.ToActionResult(CarlZeiss.Vision.Api.Common.Errors.ErrorCodes,System.String)">
+            <summary>
+            Converts a failed business result into an <see cref="T:Microsoft.AspNetCore.Mvc.ObjectResult"/> containing problem details.
+            </summary>
+            <param name="errorCode">The stable application error code.</param>
+            <param name="detail">The human-readable detail.</param>
+            <returns>An action result with the mapped HTTP status code.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Middleware.ApiProblem.Execute``1(CarlZeiss.Vision.Api.Common.Errors.Result{``0},System.Func{``0,Microsoft.AspNetCore.Mvc.IActionResult})">
+            <summary>
+            Executes a successful result callback or converts a failure result to problem details.
+            </summary>
+            <typeparam name="T">The successful result type.</typeparam>
+            <param name="result">The business result.</param>
+            <param name="onSuccess">The callback used when the result succeeded.</param>
+            <returns>The callback result or a problem-details result.</returns>
+        </member>
+        <member name="T:CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware">
+            <summary>
+            Handles unexpected exceptions centrally and returns sanitized problem-details responses.
+            </summary>
+            <remarks>
+            Expected business failures should already be represented by <see cref="T:CarlZeiss.Vision.Api.Common.Errors.Result`1"/> in the business layer and
+            should not normally reach this middleware. This middleware is the safety net for concurrency, validation, and
+            infrastructure failures.
+            </remarks>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware._next">
+            <summary>
+            The next middleware in the pipeline.
+            </summary>
+        </member>
+        <member name="F:CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware._logger">
+            <summary>
+            The logger.
+            </summary>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,Microsoft.Extensions.Logging.ILogger{CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware})">
+            <summary>
+            Initializes the middleware.
+            </summary>
+            <param name="next">The next middleware.</param>
+            <param name="logger">The logger.</param>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware.InvokeAsync(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>
+            Invokes the next middleware and translates known exceptions into problem details.
+            </summary>
+            <param name="context">The current HTTP context.</param>
+            <returns>A task representing the asynchronous operation.</returns>
+        </member>
+        <member name="M:CarlZeiss.Vision.Api.SL.Middleware.GlobalExceptionMiddleware.WriteProblemAsync(Microsoft.AspNetCore.Http.HttpContext,CarlZeiss.Vision.Api.Common.Errors.ErrorCodes,System.String)">
+            <summary>
+            Writes a problem-details response if the response has not started.
+            </summary>
+            <param name="context">The HTTP context.</param>
+            <param name="errorCode">The application error code.</param>
+            <param name="detail">The human-readable detail.</param>
+            <returns>A task representing the asynchronous write.</returns>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Makes the top-level-generated <c>Program</c> class accessible to integration tests.
+            </summary>
+            <remarks>
+            <c>WebApplicationFactory</c> requires a public entry-point type.
+            This partial declaration does not change application behavior.
+            </remarks>
+        </member>
+    </members>
+</doc>

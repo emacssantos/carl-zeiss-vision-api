@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CarlZeiss.Vision.Api.IntegrationTests/CarlZeiss.Vision.Api.IntegrationTests.csproj" />
+    <Project Path="tests/CarlZeiss.Vision.Api.UnitTests/CarlZeiss.Vision.Api.UnitTests.csproj" />
+  </Folder>
+</Solution>
