@@ -202,11 +202,6 @@ public class ProductInventory
     public int QuantityAvailable { get; private set; }
 
     /// <summary>
-    /// Gets the quantity reserved for future workflows. It is included now to avoid a structural change later.
-    /// </summary>
-    public int QuantityReserved { get; private set; }
-
-    /// <summary>
     /// Gets the database row-version token used for optimistic concurrency checks.
     /// </summary>
     public byte[] RowVersion { get; private set; } = [];
@@ -231,7 +226,6 @@ public class ProductInventory
         return new ProductInventory
         {
             QuantityAvailable = initialQuantity,
-            QuantityReserved = 0,
             LastUpdatedAt = DateTime.UtcNow
         };
     }
@@ -247,7 +241,12 @@ public class ProductInventory
             throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
         }
 
-        QuantityAvailable += quantity;
+        if (quantity > int.MaxValue - QuantityAvailable)
+        {
+            throw new ArgumentOutOfRangeException(nameof(quantity), "Stock quantity exceeds the supported maximum.");
+        }
+
+        QuantityAvailable = checked(QuantityAvailable + quantity);
         LastUpdatedAt = DateTime.UtcNow;
     }
 

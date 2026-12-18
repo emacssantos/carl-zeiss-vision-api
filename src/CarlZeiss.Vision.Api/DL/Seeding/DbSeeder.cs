@@ -1,4 +1,4 @@
-using CarlZeiss.Vision.Api.Common.Security;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.DL.Context;
 using CarlZeiss.Vision.Api.DM.Entities;
 using Microsoft.EntityFrameworkCore;

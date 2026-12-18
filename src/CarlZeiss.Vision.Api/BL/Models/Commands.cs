@@ -29,15 +29,3 @@ public sealed record UpdateProductCommand(int Id, string Name, string? Descripti
 /// <param name="UserName">The username.</param>
 /// <param name="Password">The plain-text password supplied only for this authentication request.</param>
 public sealed record LoginCommand(string UserName, string Password);
-
-/// <summary>
-/// Represents a product-type snapshot returned by the business layer and stored in the cache.
-/// </summary>
-/// <param name="Id">The product type identifier.</param>
-/// <param name="Name">The product type name.</param>
-/// <param name="Description">The optional product type description.</param>
-/// <remarks>
-/// A simple immutable snapshot is cached instead of the EF entity because HybridCache serializes cached values;
-/// entities with private constructors/setters and navigation graphs are not suitable cache payloads.
-/// </remarks>
-public sealed record ProductTypeResult(int Id, string Name, string? Description);

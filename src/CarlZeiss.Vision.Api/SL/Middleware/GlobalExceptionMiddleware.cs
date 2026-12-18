@@ -1,8 +1,8 @@
 using System.Text.Json;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.Common.Errors;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace CarlZeiss.Vision.Api.SL.Middleware;
 
@@ -100,7 +100,7 @@ public sealed class GlobalExceptionMiddleware
         {
             await _next(context);
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (PersistenceConcurrencyException ex)
         {
             _logger.LogWarning(ex, "Concurrency conflict while handling {Method} {Path}.", context.Request.Method, context.Request.Path);
             await WriteProblemAsync(context, ErrorCodes.ConcurrencyConflict, "The resource was changed by another request. Reload and try again.");

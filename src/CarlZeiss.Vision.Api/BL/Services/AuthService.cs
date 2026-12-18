@@ -1,7 +1,6 @@
 using CarlZeiss.Vision.Api.BL.Models;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.Common.Errors;
-using CarlZeiss.Vision.Api.Common.Security;
-using CarlZeiss.Vision.Api.DL.Repositories;
 using FluentValidation;
 
 namespace CarlZeiss.Vision.Api.BL.Services;

@@ -1,4 +1,4 @@
-using CarlZeiss.Vision.Api.DM.Configurations;
+using CarlZeiss.Vision.Api.DL.Configurations;
 using CarlZeiss.Vision.Api.DM.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;

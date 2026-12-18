@@ -1,4 +1,3 @@
-using Asp.Versioning;
 using CarlZeiss.Vision.Api.BL.Models;
 using CarlZeiss.Vision.Api.BL.Services;
 using CarlZeiss.Vision.Api.SL.DTOs;
@@ -16,8 +15,7 @@ namespace CarlZeiss.Vision.Api.SL.Controllers;
 /// iteration, as recorded in DECISIONS.md.
 /// </remarks>
 [ApiController]
-[ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/auth")]
+[Route("api/auth")]
 [Produces("application/json")]
 public sealed class AuthController : ControllerBase
 {
@@ -55,11 +53,10 @@ public sealed class AuthController : ControllerBase
 }
 
 /// <summary>
-/// Exposes cached product-type reference data for frontend selection lists.
+/// Exposes product-type reference data for product selection lists.
 /// </summary>
 [ApiController]
-[ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/product-types")]
+[Route("api/product-types")]
 [Authorize]
 [Produces("application/json")]
 public sealed class ProductTypesController : ControllerBase
@@ -82,10 +79,9 @@ public sealed class ProductTypesController : ControllerBase
     /// Gets all product types ordered by name.
     /// </summary>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Product types from cache or database.</returns>
+    /// <returns>Product types ordered by name.</returns>
     /// <remarks>
-    /// Product types are seeded reference data in this iteration. The business layer reads them through HybridCache;
-    /// stock quantities are never served from this endpoint or cache.
+    /// Product types are seeded reference data and are loaded directly from the database.
     /// </remarks>
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<ProductTypeResponse>), StatusCodes.Status200OK)]

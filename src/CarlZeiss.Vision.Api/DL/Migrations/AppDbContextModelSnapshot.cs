@@ -61,7 +61,9 @@ namespace CarlZeiss.Vision.Api.DL.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("UX_Products_Active_Name")
+                        .HasFilter("[IsActive] = 1");
 
                     b.HasIndex("ProductTypeId");
 
@@ -81,9 +83,6 @@ namespace CarlZeiss.Vision.Api.DL.Migrations
                     b.Property<int>("QuantityAvailable")
                         .HasColumnType("int");
 
-                    b.Property<int>("QuantityReserved")
-                        .HasColumnType("int");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -92,7 +91,10 @@ namespace CarlZeiss.Vision.Api.DL.Migrations
 
                     b.HasKey("ProductId");
 
-                    b.ToTable("ProductInventory", (string)null);
+                    b.ToTable("ProductInventory", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductInventory_QuantityAvailable_NonNegative", "[QuantityAvailable] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("CarlZeiss.Vision.Api.DM.Entities.ProductType", b =>

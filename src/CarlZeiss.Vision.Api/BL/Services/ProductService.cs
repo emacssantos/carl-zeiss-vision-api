@@ -1,10 +1,8 @@
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.BL.Models;
 using CarlZeiss.Vision.Api.Common.Errors;
-using CarlZeiss.Vision.Api.DL.Repositories;
 using CarlZeiss.Vision.Api.DM.Entities;
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Hybrid;
 
 namespace CarlZeiss.Vision.Api.BL.Services;
 
@@ -12,8 +10,8 @@ namespace CarlZeiss.Vision.Api.BL.Services;
 /// Implements product business operations.
 /// </summary>
 /// <remarks>
-/// The service validates commands, checks unique names and product types, delegates persistence to repositories,
-/// and commits through <see cref="IUnitOfWork"/>. Expected failures are returned as <see cref="Result{T}"/> values.
+/// The service validates commands, checks product rules, delegates persistence through application-owned
+/// repository contracts, and commits through <see cref="IUnitOfWork"/>.
 /// </remarks>
 public sealed class ProductService : IProductService
 {
@@ -43,11 +41,6 @@ public sealed class ProductService : IProductService
     private readonly IValidator<UpdateProductCommand> _updateValidator;
 
     /// <summary>
-    /// The hybrid cache used only for infrequently changing product-type reference data.
-    /// </summary>
-    private readonly HybridCache _cache;
-
-    /// <summary>
     /// The logger.
     /// </summary>
     private readonly ILogger<ProductService> _logger;
@@ -60,7 +53,6 @@ public sealed class ProductService : IProductService
     /// <param name="unitOfWork">The unit of work.</param>
     /// <param name="createValidator">The create-product validator.</param>
     /// <param name="updateValidator">The update-product validator.</param>
-    /// <param name="cache">The hybrid cache.</param>
     /// <param name="logger">The logger.</param>
     public ProductService(
         IProductRepository productRepository,
@@ -68,7 +60,6 @@ public sealed class ProductService : IProductService
         IUnitOfWork unitOfWork,
         IValidator<CreateProductCommand> createValidator,
         IValidator<UpdateProductCommand> updateValidator,
-        HybridCache cache,
         ILogger<ProductService> logger)
     {
         _productRepository = productRepository;
@@ -76,7 +67,6 @@ public sealed class ProductService : IProductService
         _unitOfWork = unitOfWork;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
-        _cache = cache;
         _logger = logger;
     }
 
@@ -115,15 +105,20 @@ public sealed class ProductService : IProductService
             return Result<Product>.Failure(ErrorCodes.ProductAlreadyExists, "A product with the same name already exists.");
         }
 
-        var product = Product.Create(command.Name, command.Description, command.Price, command.ProductTypeId, command.InitialStock);
+        var product = Product.Create(
+            command.Name,
+            command.Description,
+            command.Price,
+            command.ProductTypeId,
+            command.InitialStock);
         await _productRepository.AddAsync(product, cancellationToken);
         try
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException ex)
+        catch (DuplicateProductNameException ex)
         {
-            _logger.LogWarning(ex, "Failed to create product {ProductName} due to a persistence conflict.", command.Name);
+            _logger.LogWarning(ex, "A product named {ProductName} was created concurrently.", command.Name);
             return Result<Product>.Failure(ErrorCodes.ProductAlreadyExists, "A product with the same name already exists.");
         }
 
@@ -161,14 +156,14 @@ public sealed class ProductService : IProductService
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (PersistenceConcurrencyException ex)
         {
             _logger.LogWarning(ex, "Concurrency conflict while updating product {ProductId}.", command.Id);
             return Result<Product>.Failure(ErrorCodes.ConcurrencyConflict, "The product was changed by another request. Reload and try again.");
         }
-        catch (DbUpdateException ex)
+        catch (DuplicateProductNameException ex)
         {
-            _logger.LogWarning(ex, "Failed to update product {ProductId} due to a persistence conflict.", command.Id);
+            _logger.LogWarning(ex, "A product name conflict occurred while updating product {ProductId}.", command.Id);
             return Result<Product>.Failure(ErrorCodes.ProductAlreadyExists, "A product with the same name already exists.");
         }
 
@@ -213,7 +208,7 @@ public sealed class ProductService : IProductService
             product.ProductInventory.DecrementStock(quantity);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (PersistenceConcurrencyException ex)
         {
             _logger.LogWarning(ex, "Concurrency conflict while decrementing stock for product {ProductId}.", id);
             return Result<Product>.Failure(ErrorCodes.ConcurrencyConflict, "Stock was changed by another request. Reload and try again.");
@@ -240,12 +235,20 @@ public sealed class ProductService : IProductService
             return Result<Product>.Failure(ErrorCodes.ProductNotFound, "Product was not found.");
         }
 
-        product.ProductInventory.IncrementStock(quantity);
+        try
+        {
+            product.ProductInventory.IncrementStock(quantity);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return Result<Product>.Failure(ErrorCodes.InvalidStockQuantity, "The resulting stock quantity is too large.");
+        }
+
         try
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (PersistenceConcurrencyException ex)
         {
             _logger.LogWarning(ex, "Concurrency conflict while incrementing stock for product {ProductId}.", id);
             return Result<Product>.Failure(ErrorCodes.ConcurrencyConflict, "Stock was changed by another request. Reload and try again.");
@@ -279,49 +282,22 @@ public sealed class ProductService : IProductService
     }
 
     /// <inheritdoc />
-    public async Task<Result<IReadOnlyList<ProductTypeResult>>> GetProductTypesAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<ProductType>>> GetProductTypesAsync(CancellationToken cancellationToken = default)
     {
-        var types = await GetProductTypesFromCacheAsync(cancellationToken);
-        return Result<IReadOnlyList<ProductTypeResult>>.Success(types);
+        var types = await _productTypeRepository.GetAllOrderedAsync(cancellationToken);
+        return Result<IReadOnlyList<ProductType>>.Success(types);
     }
 
     /// <summary>
-    /// Determines whether a product type exists, using cached reference data.
+    /// Determines whether a product type exists.
     /// </summary>
     /// <param name="productTypeId">The product type identifier.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns><see langword="true"/> when the type exists.</returns>
     private async Task<bool> ProductTypeExistsAsync(int productTypeId, CancellationToken cancellationToken)
     {
-        var types = await GetProductTypesFromCacheAsync(cancellationToken);
+        var types = await _productTypeRepository.GetAllOrderedAsync(cancellationToken);
         return types.Any(type => type.Id == productTypeId);
-    }
-
-    /// <summary>
-    /// Gets product types from <see cref="HybridCache"/> or loads them from the repository on a cache miss.
-    /// </summary>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Product types ordered by name.</returns>
-    /// <remarks>
-    /// Product types are seeded reference data and are not modified in this iteration, so a bounded cache lifetime is safe.
-    /// Stock data is intentionally never cached.
-    /// </remarks>
-    private async Task<IReadOnlyList<ProductTypeResult>> GetProductTypesFromCacheAsync(CancellationToken cancellationToken)
-    {
-        var options = new HybridCacheEntryOptions
-        {
-            Expiration = TimeSpan.FromMinutes(30),
-            LocalCacheExpiration = TimeSpan.FromMinutes(30)
-        };
-        var types = await _cache.GetOrCreateAsync(
-            "product-types",
-            async token => (await _productTypeRepository.GetAllOrderedAsync(token))
-                .Select(type => new ProductTypeResult(type.Id, type.Name, type.Description))
-                .ToArray(),
-            options,
-            tags: null,
-            cancellationToken);
-        return types;
     }
 
     /// <summary>
@@ -330,8 +306,7 @@ public sealed class ProductService : IProductService
     /// <param name="productId">The product identifier used for logging.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <remarks>
-    /// This helper is used only by deactivation, where the public error translation is handled by middleware if an
-    /// unexpected concurrency exception escapes. Keeping it private avoids duplicating save logic.
+    /// The exception is rethrown so the API middleware can translate it to a conflict response.
     /// </remarks>
     private async Task SaveWithConcurrencyHandlingAsync(int productId, CancellationToken cancellationToken)
     {
@@ -339,7 +314,7 @@ public sealed class ProductService : IProductService
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (PersistenceConcurrencyException ex)
         {
             _logger.LogWarning(ex, "Concurrency conflict while saving product {ProductId}.", productId);
             throw;

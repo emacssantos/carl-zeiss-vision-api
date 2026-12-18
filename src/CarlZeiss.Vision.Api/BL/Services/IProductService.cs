@@ -88,9 +88,9 @@ public interface IProductService
     Task<Result<IReadOnlyList<Product>>> GetByStockRangeAsync(int minimum, int maximum, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets product types, using the cache because this is infrequently changing reference data.
+    /// Gets seeded product types ordered by name.
     /// </summary>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>Product types ordered by name.</returns>
-    Task<Result<IReadOnlyList<ProductTypeResult>>> GetProductTypesAsync(CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<ProductType>>> GetProductTypesAsync(CancellationToken cancellationToken = default);
 }

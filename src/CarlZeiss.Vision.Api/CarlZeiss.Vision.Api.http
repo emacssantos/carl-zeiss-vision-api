@@ -1,6 +1,73 @@
-@CarlZeiss.Vision.Api_HostAddress = http://localhost:5006
+@baseUrl = http://localhost:5006
+@token = replace-with-a-token-from-login
+@productId = copy-generated-id-here
 
-GET {{@CarlZeiss.Vision.Api_HostAddress}}/api/v1/vision/healthcheck
-Accept: application/json
+### Log in
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
 
-###
+{
+  "userName": "admin",
+  "password": "Password123!"
+}
+
+### List products
+GET {{baseUrl}}/api/products
+Authorization: Bearer {{token}}
+
+### Create a product
+POST {{baseUrl}}/api/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "ZEISS Example Lens",
+  "description": "Example product",
+  "price": 199.90,
+  "productTypeId": 1,
+  "initialStock": 25
+}
+
+### Get a product by ID
+GET {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
+
+### Update a product
+PUT {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "ZEISS Updated Lens",
+  "description": "Updated example product",
+  "price": 209.90,
+  "productTypeId": 1
+}
+
+### Decrement stock
+POST {{baseUrl}}/api/products/{{productId}}/decrement-stock/2
+Authorization: Bearer {{token}}
+
+### Add stock
+POST {{baseUrl}}/api/products/{{productId}}/add-to-stock/5
+Authorization: Bearer {{token}}
+
+### Search products by partial name
+GET {{baseUrl}}/api/products/search?name=ZEISS
+Authorization: Bearer {{token}}
+
+### Get products within a stock range
+GET {{baseUrl}}/api/products/stock-level?min=0&max=100
+Authorization: Bearer {{token}}
+
+### Deactivate a product
+DELETE {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
+
+### Get product types
+GET {{baseUrl}}/api/product-types
+Authorization: Bearer {{token}}
+
+### Verify missing products return not found
+GET {{baseUrl}}/api/products/999999
+Authorization: Bearer {{token}}

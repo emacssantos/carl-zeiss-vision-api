@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.BL.Services;
 using CarlZeiss.Vision.Api.BL.Validators;
 using CarlZeiss.Vision.Api.Common.Observability;
@@ -29,17 +30,19 @@ builder.Host.UseSerilog();
 
 builder.Services.Configure<SecuritySettings>(builder.Configuration.GetSection("SecuritySettings"));
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
+
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
-builder.Services.AddScoped<IRepository<CarlZeiss.Vision.Api.DM.Entities.Product>, ProductRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IProductTypeRepository, ProductTypeRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
 builder.Services.AddScoped<DbSeeder>();
 if (builder.Configuration.GetValue("DatabaseSettings:AutoMigrate", true))
 {
@@ -49,27 +52,15 @@ if (builder.Configuration.GetValue("DatabaseSettings:AutoMigrate", true))
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddHybridCache();
 
 builder.Services.AddControllers();
-builder.Services.AddApiVersioning(options =>
-{
-    options.ReportApiVersions = true;
-    options.AssumeDefaultVersionWhenUnspecified = true;
-    options.DefaultApiVersion = new Asp.Versioning.ApiVersion(1, 0);
-}).AddMvc().AddApiExplorer(options =>
-{
-    options.GroupNameFormat = "'v'VVV";
-    options.SubstituteApiVersionInUrl = true;
-});
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
+    options.SwaggerDoc("assessment", new OpenApiInfo
     {
         Title = "Carl Zeiss Vision API",
-        Version = "v1",
+        Version = "Assessment",
         Description = "REST API for managing products, stock, product types, and authentication for the Carl Zeiss Vision assessment."
     });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -99,9 +90,18 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>() ?? new JwtSettings();
+var securitySettings = builder.Configuration.GetSection("SecuritySettings").Get<SecuritySettings>() ?? new SecuritySettings();
 if (string.IsNullOrWhiteSpace(jwtSettings.SigningKey))
 {
     throw new InvalidOperationException("JwtSettings:SigningKey is not configured.");
+}
+
+if (!builder.Environment.IsDevelopment()
+    && !builder.Environment.IsEnvironment("Testing")
+    && (jwtSettings.SigningKey.StartsWith("local-dev-", StringComparison.Ordinal)
+        || securitySettings.PasswordPepper.StartsWith("local-dev-", StringComparison.Ordinal)))
+{
+    throw new InvalidOperationException("Production secrets must be supplied through secure configuration.");
 }
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -146,7 +146,7 @@ try
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Carl Zeiss Vision API v1");
+        options.SwaggerEndpoint("/swagger/assessment/swagger.json", "Carl Zeiss Vision API");
         options.RoutePrefix = "swagger";
     });
     app.UseAuthentication();
@@ -156,7 +156,6 @@ try
     app.MapGet("/", () => Results.Ok(new
     {
         name = "Carl Zeiss Vision API",
-        version = "v1",
         health = "/health",
         swagger = "/swagger"
     })).AllowAnonymous();

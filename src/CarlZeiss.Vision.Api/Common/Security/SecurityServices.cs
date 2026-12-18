@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.DM.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -56,42 +57,6 @@ public sealed class JwtSettings
     /// Gets or sets the access-token lifetime in minutes.
     /// </summary>
     public int AccessTokenMinutes { get; set; } = 60;
-}
-
-/// <summary>
-/// Represents an issued JWT access token and its expiry.
-/// </summary>
-/// <param name="AccessToken">The encoded JWT.</param>
-/// <param name="ExpiresAtUtc">The token expiry timestamp in UTC.</param>
-public sealed record AuthToken(string AccessToken, DateTime ExpiresAtUtc);
-
-/// <summary>
-/// Defines password hashing operations using a per-user salt and a global application pepper.
-/// </summary>
-public interface IPasswordHasher
-{
-    /// <summary>
-    /// Generates a new random per-user salt.
-    /// </summary>
-    /// <returns>A Base64-encoded salt.</returns>
-    string GenerateSalt();
-
-    /// <summary>
-    /// Hashes a password with the given per-user salt and the configured global pepper.
-    /// </summary>
-    /// <param name="password">The plain-text password supplied only at login/registration time.</param>
-    /// <param name="salt">The Base64-encoded per-user salt stored on the user row.</param>
-    /// <returns>A Base64-encoded PBKDF2 hash.</returns>
-    string HashPassword(string password, string salt);
-
-    /// <summary>
-    /// Verifies a password against a stored hash using a fixed-time comparison.
-    /// </summary>
-    /// <param name="password">The password supplied at login.</param>
-    /// <param name="salt">The Base64-encoded per-user salt stored on the user row.</param>
-    /// <param name="expectedHash">The Base64-encoded stored hash.</param>
-    /// <returns><see langword="true"/> when the password matches; otherwise <see langword="false"/>.</returns>
-    bool VerifyPassword(string password, string salt, string expectedHash);
 }
 
 /// <summary>
@@ -164,19 +129,6 @@ public sealed class PasswordHasher : IPasswordHasher
             return false;
         }
     }
-}
-
-/// <summary>
-/// Defines JWT creation for authenticated users.
-/// </summary>
-public interface IJwtTokenService
-{
-    /// <summary>
-    /// Creates a signed JWT for a user.
-    /// </summary>
-    /// <param name="user">The authenticated user.</param>
-    /// <returns>The encoded token and expiry.</returns>
-    AuthToken GenerateToken(User user);
 }
 
 /// <summary>

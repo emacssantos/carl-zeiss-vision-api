@@ -55,8 +55,24 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     public async Task GetProducts_WithoutToken_ReturnsUnauthorized()
     {
         using var anonymous = _fixture.Factory.CreateClient();
-        var response = await anonymous.GetAsync("/api/v1/products");
+        var response = await anonymous.GetAsync("/api/products");
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    /// <summary>
+    /// Verifies the product list includes current stock.
+    /// </summary>
+    [Fact]
+    public async Task GetProducts_ReturnsAvailableStock()
+    {
+        var created = await CreateProductAsync("Integration List Widget", 12);
+
+        var response = await _client.GetAsync("/api/products");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadAsStringAsync();
+        body.Should().Contain(created.Id.ToString());
+        body.Should().Contain("\"stockQuantity\":12");
     }
 
     /// <summary>
@@ -77,11 +93,11 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     public async Task DecrementStock_EnforcesAvailableStock()
     {
         var created = await CreateProductAsync("Integration Decrement Widget", 10);
-        var ok = await _client.PostAsync($"/api/v1/products/{created.Id}/decrement-stock/3", null);
+        var ok = await _client.PostAsync($"/api/products/{created.Id}/decrement-stock/3", null);
         ok.StatusCode.Should().Be(HttpStatusCode.OK);
         var after = await GetProductAsync(created.Id);
         after.StockQuantity.Should().Be(7);
-        var tooMuch = await _client.PostAsync($"/api/v1/products/{created.Id}/decrement-stock/8", null);
+        var tooMuch = await _client.PostAsync($"/api/products/{created.Id}/decrement-stock/8", null);
         tooMuch.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 
@@ -92,10 +108,27 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     public async Task IncrementStock_AddsQuantity()
     {
         var created = await CreateProductAsync("Integration Increment Widget", 1);
-        var response = await _client.PostAsync($"/api/v1/products/{created.Id}/add-to-stock/4", null);
+        var response = await _client.PostAsync($"/api/products/{created.Id}/add-to-stock/4", null);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await ReadProductAsync(response);
         body.StockQuantity.Should().Be(5);
+    }
+
+    /// <summary>
+    /// Verifies an increment that would overflow the available-stock value is rejected.
+    /// </summary>
+    [Fact]
+    public async Task IncrementStock_WhenQuantityWouldOverflow_ReturnsBadRequest()
+    {
+        var created = await CreateProductAsync("Integration Overflow Widget", 10);
+
+        var response = await _client.PostAsync(
+            $"/api/products/{created.Id}/add-to-stock/{int.MaxValue}",
+            null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var after = await GetProductAsync(created.Id);
+        after.StockQuantity.Should().Be(10);
     }
 
     /// <summary>
@@ -105,7 +138,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     public async Task SearchByName_FindsProduct()
     {
         var created = await CreateProductAsync("Integration Searchable Optics", 3);
-        var response = await _client.GetAsync("/api/v1/products/search?name=Searchable%20Optics");
+        var response = await _client.GetAsync("/api/products/search?name=Searchable%20Optics");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadAsStringAsync();
         body.Should().Contain(created.Id.ToString());
@@ -118,7 +151,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     public async Task GetByStockRange_FindsProductWithDistinctiveStock()
     {
         var created = await CreateProductAsync("Integration Range Widget", 4242);
-        var response = await _client.GetAsync("/api/v1/products/stock-level?min=4242&max=4242");
+        var response = await _client.GetAsync("/api/products/stock-level?min=4242&max=4242");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadAsStringAsync();
         body.Should().Contain(created.Id.ToString());
@@ -132,16 +165,33 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     {
         var created = await CreateProductAsync("Integration Update Widget", 6);
         var update = await _client.PutAsJsonAsync(
-            $"/api/v1/products/{created.Id}",
+            $"/api/products/{created.Id}",
             new { name = "Integration Updated Widget", description = "Updated", price = 123.45m, productTypeId = created.ProductTypeId });
         update.StatusCode.Should().Be(HttpStatusCode.OK);
         var updated = await ReadProductAsync(update);
         updated.Name.Should().Be("Integration Updated Widget");
         updated.Price.Should().Be(123.45m);
-        var delete = await _client.DeleteAsync($"/api/v1/products/{created.Id}");
+        var delete = await _client.DeleteAsync($"/api/products/{created.Id}");
         delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        var afterDelete = await _client.GetAsync($"/api/v1/products/{created.Id}");
+        var afterDelete = await _client.GetAsync($"/api/products/{created.Id}");
         afterDelete.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    /// <summary>
+    /// Verifies that a deactivated product name can be reused by an active product.
+    /// </summary>
+    [Fact]
+    public async Task CreateProduct_AfterDeactivatingSameName_Succeeds()
+    {
+        const string productName = "Integration Reusable Name";
+        var created = await CreateProductAsync(productName, 4);
+        var delete = await _client.DeleteAsync($"/api/products/{created.Id}");
+        delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var replacement = await CreateProductAsync(productName, 7);
+
+        replacement.Name.Should().Be(productName);
+        replacement.Id.Should().NotBe(created.Id);
     }
 
     /// <summary>
@@ -150,7 +200,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     /// <returns>The product type identifier.</returns>
     private async Task<int> GetFirstProductTypeIdAsync()
     {
-        var response = await _client.GetAsync("/api/v1/product-types");
+        var response = await _client.GetAsync("/api/product-types");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement[0].GetProperty("id").GetInt32();
@@ -166,7 +216,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     {
         var typeId = await GetFirstProductTypeIdAsync();
         var response = await _client.PostAsJsonAsync(
-            "/api/v1/products",
+            "/api/products",
             new { name, description = "Integration test product", price = 49.95m, productTypeId = typeId, initialStock });
         response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -186,7 +236,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     /// <returns>The product projection.</returns>
     private async Task<ProductProjection> GetProductAsync(int id)
     {
-        var response = await _client.GetAsync($"/api/v1/products/{id}");
+        var response = await _client.GetAsync($"/api/products/{id}");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         return await ReadProductAsync(response);
     }
@@ -281,7 +331,7 @@ public sealed class ApiTestFixture : IAsyncLifetime
     /// <returns>The JWT access token.</returns>
     private async Task<string> LoginAsync(string userName, string password)
     {
-        var response = await Client.PostAsJsonAsync("/api/v1/auth/login", new { userName, password });
+        var response = await Client.PostAsJsonAsync("/api/auth/login", new { userName, password });
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return document.RootElement.GetProperty("accessToken").GetString()!;

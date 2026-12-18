@@ -1,4 +1,3 @@
-using Asp.Versioning;
 using CarlZeiss.Vision.Api.BL.Models;
 using CarlZeiss.Vision.Api.BL.Services;
 using CarlZeiss.Vision.Api.SL.DTOs;
@@ -16,8 +15,7 @@ namespace CarlZeiss.Vision.Api.SL.Controllers;
 /// entities to response DTOs that include current available stock.
 /// </remarks>
 [ApiController]
-[ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/products")]
+[Route("api/products")]
 [Authorize]
 [Produces("application/json")]
 public sealed class ProductsController : ControllerBase
@@ -82,7 +80,10 @@ public sealed class ProductsController : ControllerBase
     {
         var command = new CreateProductCommand(request.Name, request.Description, request.Price, request.ProductTypeId, request.InitialStock);
         var result = await _productService.CreateAsync(command, cancellationToken);
-        return ApiProblem.Execute(result, product => Created($"/api/v1/products/{product.Id}", product.ToResponse()));
+        return ApiProblem.Execute(result, product => CreatedAtAction(
+            nameof(GetById),
+            new { id = product.Id },
+            product.ToResponse()));
     }
 
     /// <summary>

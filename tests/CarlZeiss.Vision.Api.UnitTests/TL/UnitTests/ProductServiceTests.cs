@@ -1,19 +1,17 @@
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.BL.Models;
 using CarlZeiss.Vision.Api.BL.Services;
 using CarlZeiss.Vision.Api.BL.Validators;
 using CarlZeiss.Vision.Api.Common.Errors;
-using CarlZeiss.Vision.Api.DL.Repositories;
 using CarlZeiss.Vision.Api.DM.Entities;
 using FluentAssertions;
-using Microsoft.Extensions.Caching.Hybrid;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace CarlZeiss.Vision.Api.UnitTests.TL.UnitTests;
 
 /// <summary>
-/// Unit tests for <see cref="ProductService"/> using mocked repositories and a real in-memory hybrid cache.
+/// Unit tests for <see cref="ProductService"/> using mocked persistence contracts.
 /// </summary>
 public sealed class ProductServiceTests
 {
@@ -42,10 +40,6 @@ public sealed class ProductServiceTests
     /// </summary>
     public ProductServiceTests()
     {
-        var serviceCollection = new ServiceCollection();
-        serviceCollection.AddHybridCache();
-        var services = serviceCollection.BuildServiceProvider();
-        var cache = services.GetRequiredService<HybridCache>();
         _productTypeRepository
             .Setup(repository => repository.GetAllOrderedAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { CreateProductType(1, "Eyewear") });
@@ -58,7 +52,6 @@ public sealed class ProductServiceTests
             _unitOfWork.Object,
             new CreateProductCommandValidator(),
             new UpdateProductCommandValidator(),
-            cache,
             NullLogger<ProductService>.Instance);
     }
 
@@ -168,6 +161,45 @@ public sealed class ProductServiceTests
         var result = await _service.IncrementStockAsync(0, 5);
         result.IsSuccess.Should().BeTrue();
         result.Value!.ProductInventory.QuantityAvailable.Should().Be(15);
+    }
+
+    /// <summary>
+    /// Verifies an increment that would overflow the stock value is rejected without saving.
+    /// </summary>
+    [Fact]
+    public async Task IncrementStockAsync_WhenQuantityWouldOverflow_ReturnsInvalidStockQuantity()
+    {
+        var product = Product.Create("ZEISS Lens", null, 100m, 1, 10);
+        SetupTrackedProduct(product);
+
+        var result = await _service.IncrementStockAsync(0, int.MaxValue);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.InvalidStockQuantity);
+        product.ProductInventory.QuantityAvailable.Should().Be(10);
+        _unitOfWork.Verify(unit => unit.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>
+    /// Verifies a database name conflict is returned as a client-visible conflict.
+    /// </summary>
+    [Fact]
+    public async Task CreateAsync_WhenNameConflictOccursDuringSave_ReturnsProductAlreadyExists()
+    {
+        _productRepository
+            .Setup(repository => repository.NameExistsAsync("ZEISS Lens", null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        _productRepository
+            .Setup(repository => repository.AddAsync(It.IsAny<Product>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Product product, CancellationToken _) => product);
+        _unitOfWork
+            .Setup(unit => unit.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new DuplicateProductNameException(new InvalidOperationException()));
+
+        var result = await _service.CreateAsync(new CreateProductCommand("ZEISS Lens", null, 100m, 1, 10));
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.ProductAlreadyExists);
     }
 
     /// <summary>

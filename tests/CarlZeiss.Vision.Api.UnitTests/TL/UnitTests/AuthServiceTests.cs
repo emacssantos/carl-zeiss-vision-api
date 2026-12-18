@@ -1,9 +1,9 @@
 using CarlZeiss.Vision.Api.BL.Models;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.BL.Services;
 using CarlZeiss.Vision.Api.BL.Validators;
 using CarlZeiss.Vision.Api.Common.Errors;
 using CarlZeiss.Vision.Api.Common.Security;
-using CarlZeiss.Vision.Api.DL.Repositories;
 using CarlZeiss.Vision.Api.DM.Entities;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;

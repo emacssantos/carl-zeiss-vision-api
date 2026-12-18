@@ -1,15 +1,17 @@
 using System.Linq.Expressions;
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.DL.Context;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarlZeiss.Vision.Api.DL.Repositories;
 
 /// <summary>
-/// Defines common persistence operations for an entity type.
+/// Defines common operations used by data-layer repositories.
 /// </summary>
 /// <typeparam name="T">The entity type handled by the repository.</typeparam>
 /// <remarks>
-/// Business services depend on this abstraction instead of EF Core types such as <see cref="DbSet{TEntity}"/>.
+/// This data-layer helper keeps generic EF Core operations inside the persistence layer.
 /// </remarks>
 public interface IRepository<T>
     where T : class
@@ -71,7 +73,7 @@ public interface IRepository<T>
 /// </summary>
 /// <typeparam name="T">The entity type handled by the repository.</typeparam>
 /// <remarks>
-/// Derived repositories should add only domain-specific queries and reuse these common operations.
+/// Feature-specific repositories add queries and reuse these common operations.
 /// </remarks>
 public class Repository<T> : IRepository<T>
     where T : class
@@ -141,23 +143,10 @@ public class Repository<T> : IRepository<T>
 }
 
 /// <summary>
-/// Defines a unit of work that commits changes made by repositories in one operation.
-/// </summary>
-public interface IUnitOfWork
-{
-    /// <summary>
-    /// Saves all pending changes.
-    /// </summary>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>The number of state entries written to the database.</returns>
-    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-}
-
-/// <summary>
 /// Implements <see cref="IUnitOfWork"/> using the scoped EF Core context.
 /// </summary>
 /// <remarks>
-/// Repositories and the unit of work must share the same scoped <see cref="AppDbContext"/> instance within a request.
+/// Repositories and the unit of work share one scoped <see cref="AppDbContext"/> instance per request.
 /// </remarks>
 public sealed class UnitOfWork : IUnitOfWork
 {
@@ -178,6 +167,29 @@ public sealed class UnitOfWork : IUnitOfWork
     /// <inheritdoc />
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        return _context.SaveChangesAsync(cancellationToken);
+        return SaveChangesWithPersistenceErrorsAsync(cancellationToken);
+    }
+
+    private async Task<int> SaveChangesWithPersistenceErrorsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new PersistenceConcurrencyException(ex);
+        }
+        catch (DbUpdateException ex) when (IsActiveProductNameConflict(ex))
+        {
+            throw new DuplicateProductNameException(ex);
+        }
+    }
+
+    private static bool IsActiveProductNameConflict(DbUpdateException exception)
+    {
+        // Only translate the active-name index violation; other database failures remain server errors.
+        return exception.InnerException is SqlException { Number: 2601 or 2627 } sqlException
+            && sqlException.Message.Contains("UX_Products_Active_Name", StringComparison.Ordinal);
     }
 }

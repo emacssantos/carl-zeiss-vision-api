@@ -1,56 +1,9 @@
+using CarlZeiss.Vision.Api.BL.Abstractions;
 using CarlZeiss.Vision.Api.DL.Context;
 using CarlZeiss.Vision.Api.DM.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarlZeiss.Vision.Api.DL.Repositories;
-
-/// <summary>
-/// Defines product-specific persistence operations.
-/// </summary>
-public interface IProductRepository : IRepository<Product>
-{
-    /// <summary>
-    /// Gets all active products with inventory and type, without change tracking.
-    /// </summary>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Active products ordered by name.</returns>
-    Task<IReadOnlyList<Product>> GetAllWithInventoryAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets an active product with inventory and type for reading or updating.
-    /// </summary>
-    /// <param name="id">The product identifier.</param>
-    /// <param name="trackChanges">Whether the returned graph should be tracked by EF Core.</param>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>The product, or <see langword="null"/> when it was not found.</returns>
-    Task<Product?> GetByIdWithInventoryAsync(int id, bool trackChanges, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Determines whether an active product already uses a name.
-    /// </summary>
-    /// <param name="name">The product name to check.</param>
-    /// <param name="excludingProductId">An optional product identifier to exclude during updates.</param>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns><see langword="true"/> when the name is already used; otherwise <see langword="false"/>.</returns>
-    Task<bool> NameExistsAsync(string name, int? excludingProductId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Searches active products whose names contain the supplied partial text.
-    /// </summary>
-    /// <param name="name">The partial name text.</param>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Matching active products ordered by name.</returns>
-    Task<IReadOnlyList<Product>> SearchByNameAsync(string name, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets active products whose available stock is within an inclusive range.
-    /// </summary>
-    /// <param name="minimum">The inclusive minimum stock.</param>
-    /// <param name="maximum">The inclusive maximum stock.</param>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Products in the stock range ordered by name.</returns>
-    Task<IReadOnlyList<Product>> GetByStockRangeAsync(int minimum, int maximum, CancellationToken cancellationToken = default);
-}
 
 /// <summary>
 /// Implements product-specific queries using EF Core.
@@ -124,20 +77,6 @@ public sealed class ProductRepository : Repository<Product>, IProductRepository
 }
 
 /// <summary>
-/// Defines user-specific persistence operations.
-/// </summary>
-public interface IUserRepository : IRepository<User>
-{
-    /// <summary>
-    /// Gets a user by username without change tracking.
-    /// </summary>
-    /// <param name="userName">The username to find.</param>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>The user, or <see langword="null"/> when it was not found.</returns>
-    Task<User?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default);
-}
-
-/// <summary>
 /// Implements user-specific queries using EF Core.
 /// </summary>
 public sealed class UserRepository : Repository<User>, IUserRepository
@@ -156,19 +95,6 @@ public sealed class UserRepository : Repository<User>, IUserRepository
     {
         return await DbSet.AsNoTracking().FirstOrDefaultAsync(user => user.UserName == userName, cancellationToken);
     }
-}
-
-/// <summary>
-/// Defines product-type persistence operations.
-/// </summary>
-public interface IProductTypeRepository : IRepository<ProductType>
-{
-    /// <summary>
-    /// Gets all product types ordered by name without change tracking.
-    /// </summary>
-    /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Product types ordered by name.</returns>
-    Task<IReadOnlyList<ProductType>> GetAllOrderedAsync(CancellationToken cancellationToken = default);
 }
 
 /// <summary>

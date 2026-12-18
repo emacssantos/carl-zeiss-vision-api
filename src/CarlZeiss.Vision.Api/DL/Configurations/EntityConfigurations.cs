@@ -2,7 +2,7 @@ using CarlZeiss.Vision.Api.DM.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace CarlZeiss.Vision.Api.DM.Configurations;
+namespace CarlZeiss.Vision.Api.DL.Configurations;
 
 /// <summary>
 /// Configures the <see cref="Product"/> entity.
@@ -29,7 +29,11 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(product => product.ProductTypeId).IsRequired();
         builder.Property(product => product.CreatedAt).IsRequired();
         builder.Property(product => product.IsActive).IsRequired();
-        builder.HasIndex(product => product.Name).IsUnique();
+        // Keep historical rows while allowing names to be reused after deactivation.
+        builder.HasIndex(product => product.Name)
+            .IsUnique()
+            .HasDatabaseName("UX_Products_Active_Name")
+            .HasFilter("[IsActive] = 1");
         builder.HasIndex(product => new { product.IsActive, product.Name });
         builder.HasOne(product => product.ProductType)
             .WithMany(type => type.Products)
@@ -76,10 +80,12 @@ public sealed class ProductInventoryConfiguration : IEntityTypeConfiguration<Pro
     /// <param name="builder">The entity type builder.</param>
     public void Configure(EntityTypeBuilder<ProductInventory> builder)
     {
-        builder.ToTable("ProductInventory");
+        builder.ToTable("ProductInventory", table =>
+            table.HasCheckConstraint(
+                "CK_ProductInventory_QuantityAvailable_NonNegative",
+                "[QuantityAvailable] >= 0"));
         builder.HasKey(inventory => inventory.ProductId);
         builder.Property(inventory => inventory.QuantityAvailable).IsRequired();
-        builder.Property(inventory => inventory.QuantityReserved).IsRequired();
         builder.Property(inventory => inventory.RowVersion).IsRowVersion().IsConcurrencyToken();
         builder.Property(inventory => inventory.LastUpdatedAt).IsRequired();
     }
