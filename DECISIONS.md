@@ -6,15 +6,12 @@ This backend implements the API portion of the Carl Zeiss hands-on assessment as
 
 ## Solution and layering
 
-- The main application is `src/CarlZeiss.Vision.Api`.
-- Folders inside the main project represent the agreed layers:
-  - `SL` — Service/API layer: controllers, DTOs, middleware, Swagger/Authorization presentation concerns.
-  - `BL` — Business layer: services, commands, validators, business rules, authentication orchestration.
-  - `DM` — Data models: EF Core entities and configurations.
-  - `DL` — Data layer: `AppDbContext`, generic and specialized repositories, Unit of Work, migrations, and seeding.
-  - `Common` — shared kernel: `ErrorCodes`, `Result<T>`, security helpers, observability helpers, and mapping helpers where needed.
-  - `TL` (in the test projects under `tests/`) — test layer: unit, repository/integration, and API tests.
-- Application contracts live in BL. SL depends on BL; DL implements BL's persistence contracts and depends on DM. DM contains the domain entities and does not depend on EF Core.
+- Projects are grouped directly under numbered root folders: `1.SL`, `2.BL`, `3.DM`, `4.DL`, and `5.TL`.
+- `1.SL/CarlZeiss.Vision.Api` is the ASP.NET Core host. `2.BL` contains `CarlZeiss.Vision.BL.Common`, `CarlZeiss.Vision.BL.Contracts`, and `CarlZeiss.Vision.BL.Validations`. `3.DM` contains `CarlZeiss.Vision.DM`, `4.DL` contains `CarlZeiss.Vision.DL`, and `5.TL` contains the unit and integration test projects.
+- Request/response contracts are separate from domain entities. The API layer consumes contracts rather than DM types; response mapping is performed in BL.Common.
+- DM contains the domain entities and does not depend on EF Core. Each entity has its own source file, which is a maintainability convention rather than an EF Core requirement.
+- The entities are EF Core Code First-ready: `AppDbContext` applies Fluent API configuration from `EntityConfigurations.cs`. Data annotations are intentionally omitted so DM stays independent of EF Core and schema rules have one source of truth in DL.
+- Repository interfaces are declared in `4.DL/CarlZeiss.Vision.DL/Repositories/Interface`, and EF Core implementations are in `Repositories/Impl`. BL.Common references those interfaces; the API host references DL for service registration and persistence-error translation in the HTTP middleware.
 - Controllers are used instead of Minimal APIs because the assessment reviewers are likely to value explicit routing, attributes, filters, XML documentation, and testability. Minimal APIs remain a valid alternative.
 
 ## Product model
@@ -64,13 +61,13 @@ List and detail product responses include current available stock.
 
 - EF Core code-first migrations are used with SQL Server.
 - Business services access data only through repositories; they do not use `DbContext` directly.
-- `BL` owns the persistence interfaces used by business services. `DL` contains their EF Core implementations and translates provider-specific concurrency and unique-name errors into application exceptions.
-- `IUnitOfWork` coordinates `SaveChangesAsync` so each service operation is committed atomically. EF Core's `DbContext` already supplies repository/unit-of-work behavior; generic repository helpers remain internal to DL.
+- `IUnitOfWork` coordinates `SaveChangesAsync` so each service operation is committed atomically. EF Core's `DbContext` already supplies repository/unit-of-work behavior; the generic repository base contains common CRUD operations.
+- DL translates provider-specific concurrency and unique-name errors into persistence exceptions. The database initializer applies migrations and invokes the BL.Common seeding method through a DL-owned seeding interface.
 - Database seeding populates product types, users, and sample products/inventory only when the corresponding tables are empty.
 
 ## Documentation and Swagger
 
-- Public classes, interfaces, methods, properties, DTOs, and enum members require English XML documentation summaries.
+- Public classes, interfaces, methods, properties, contract records, and enum members require English XML documentation summaries.
 - `<remarks>` are used where the reason behind a design decision is not obvious.
 - XML documentation is generated to a file and consumed by Swashbuckle, so Swagger descriptions are produced from the same comments with minimal additional effort.
 - Swagger includes JWT Bearer security so protected endpoints can be exercised from `/swagger`.

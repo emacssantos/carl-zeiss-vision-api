@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <PackageId>CarlZeiss.Vision.BL.Contracts</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Request, response, and entity contracts for the Carl Zeiss Vision API.</Description>
+  </PropertyGroup>
+
+</Project>

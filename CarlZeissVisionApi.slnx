@@ -1,9 +1,20 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj" />
+  <Folder Name="/1.SL/">
+    <Project Path="1.SL/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj" />
   </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/CarlZeiss.Vision.Api.IntegrationTests/CarlZeiss.Vision.Api.IntegrationTests.csproj" />
-    <Project Path="tests/CarlZeiss.Vision.Api.UnitTests/CarlZeiss.Vision.Api.UnitTests.csproj" />
+  <Folder Name="/2.BL/">
+    <Project Path="2.BL/CarlZeiss.Vision.BL.Common/CarlZeiss.Vision.BL.Common.csproj" />
+    <Project Path="2.BL/CarlZeiss.Vision.BL.Contracts/CarlZeiss.Vision.BL.Contracts.csproj" />
+    <Project Path="2.BL/CarlZeiss.Vision.BL.Validations/CarlZeiss.Vision.BL.Validations.csproj" />
+  </Folder>
+  <Folder Name="/3.DM/">
+    <Project Path="3.DM/CarlZeiss.Vision.DM/CarlZeiss.Vision.DM.csproj" />
+  </Folder>
+  <Folder Name="/4.DL/">
+    <Project Path="4.DL/CarlZeiss.Vision.DL/CarlZeiss.Vision.DL.csproj" />
+  </Folder>
+  <Folder Name="/5.TL/">
+    <Project Path="5.TL/CarlZeiss.Vision.TL.UnitTests/CarlZeiss.Vision.TL.UnitTests.csproj" />
+    <Project Path="5.TL/CarlZeiss.Vision.TL.IntegrationTests/CarlZeiss.Vision.TL.IntegrationTests.csproj" />
   </Folder>
 </Solution>

@@ -4,15 +4,19 @@ REST API for managing products, stock, product types, and authentication. Built 
 
 ## Architecture
 
-The solution uses a layered architecture. SL depends on BL, while DL implements the persistence contracts owned by BL. DM contains domain entities and rules without EF Core dependencies.
+The solution is organized into numbered layer folders. The API host references BL and DL for startup registration and persistence-error translation; BL uses the repository interfaces declared by DL. DM contains domain entities and rules without EF Core dependencies.
 
 | Layer | Folder | Responsibility |
 | --- | --- | --- |
-| DM | `src/CarlZeiss.Vision.Api/DM` | Domain entities (`Product`, `ProductInventory`, `ProductType`, `User`) and business rules. |
-| BL | `src/CarlZeiss.Vision.Api/BL` | Business services, commands, validators, persistence/security contracts, and `Result<T>` error handling. |
-| DL | `src/CarlZeiss.Vision.Api/DL` | EF Core context/configurations, repository adapters, migrations, database seeding, and startup initialization. |
-| SL | `src/CarlZeiss.Vision.Api/SL` | Controllers, request/response DTOs, middleware, and problem-details mapping. |
-| Common | `src/CarlZeiss.Vision.Api/Common` | Shared error codes, security implementations, and health checks. |
+| SL | `1.SL/CarlZeiss.Vision.Api` | ASP.NET Core host, controllers, middleware, and composition root. |
+| BL | `2.BL/CarlZeiss.Vision.BL.Common` | Business services, commands, security, result/error handling, mappings, and seeding orchestration. |
+| BL | `2.BL/CarlZeiss.Vision.BL.Contracts` | Transport-safe request, response, and entity contracts; packable as a NuGet package. |
+| BL | `2.BL/CarlZeiss.Vision.BL.Validations` | FluentValidation validators for business commands. |
+| DM | `3.DM/CarlZeiss.Vision.DM` | Domain entities and business rules, with one entity per source file. |
+| DL | `4.DL/CarlZeiss.Vision.DL` | EF Core context/configurations, repository interfaces and implementations, migrations, and startup initialization. |
+| TL | `5.TL/CarlZeiss.Vision.TL.*` | Unit and integration test projects. |
+
+The API controllers consume only contract records and BL services; domain entities are mapped to response contracts in BL.Common.
 
 More detail on the important trade-offs and assumptions is recorded in [DECISIONS.md](DECISIONS.md).
 
@@ -52,7 +56,7 @@ Stop the stack with `docker compose down`. Add `-v` to also delete the database 
 2. Run the API:
 
    ```bash
-   dotnet run --project src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj
+   dotnet run --project 1.SL/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj
    ```
 
    By default this uses `http://localhost:5xxx` from launch settings, or set `ASPNETCORE_URLS=http://localhost:8080` to use port 8080.
@@ -102,6 +106,8 @@ Product endpoints use the unversioned paths specified in the assessment. Product
 | GET | `/api/product-types` | List product types. |
 | GET | `/health` | Health check, including database connectivity. |
 
+List endpoints accept `pageIndex` (zero-based, default `0`), `pageSize` (default `20`, maximum `100`), and optional repeated `ids` filters, for example `/api/products?pageIndex=1&pageSize=10&ids=100001&ids=100002`. GET list requests can also include an optional `requestId` query parameter. For body-based requests, a caller may provide `requestId` in the body and `X-Request-Id` header; if both are present, they must match. Mutating product requests accept `includeResults` (default `false`): create/update take it in the JSON body, while delete and stock mutations take it in the query string. When `true`, those endpoints return the changed product as a one-item JSON array; when `false`, they keep their existing response shape and status.
+
 Example — create a product:
 
 ```bash
@@ -136,11 +142,11 @@ Treat the committed local-development secrets as placeholders. In a real deploym
 ## Tests
 
 ```bash
-# Unit tests (TL/UnitTests): domain rules, validators, password hashing, ProductService/AuthService with mocks
-dotnet test tests/CarlZeiss.Vision.Api.UnitTests/CarlZeiss.Vision.Api.UnitTests.csproj
+# Unit tests (TL/UnitTests): domain rules, validators, password hashing, and services
+dotnet test 5.TL/CarlZeiss.Vision.TL.UnitTests/CarlZeiss.Vision.TL.UnitTests.csproj
 
 # Integration tests (TL/IntegrationTests): real SQL Server via Testcontainers + WebApplicationFactory
-dotnet test tests/CarlZeiss.Vision.Api.IntegrationTests/CarlZeiss.Vision.Api.IntegrationTests.csproj
+dotnet test 5.TL/CarlZeiss.Vision.TL.IntegrationTests/CarlZeiss.Vision.TL.IntegrationTests.csproj
 ```
 
 Integration tests need Docker running. They start one SQL Server container for the whole test class, let the API migrate and seed it, log in as the seeded admin, and exercise health, authentication, CRUD, stock operations, search, and stock-range endpoints over HTTP.
@@ -152,12 +158,18 @@ The EF tools are pinned in the local tool manifest (`dotnet-tools.json`):
 ```bash
 dotnet tool restore
 
-dotnet ef migrations add <MigrationName> --project src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj --startup-project src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj
+dotnet ef migrations add <MigrationName> --project 4.DL/CarlZeiss.Vision.DL/CarlZeiss.Vision.DL.csproj --startup-project 1.SL/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj
 
-dotnet ef database update --project src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj --startup-project src/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj
+dotnet ef database update --project 4.DL/CarlZeiss.Vision.DL/CarlZeiss.Vision.DL.csproj --startup-project 1.SL/CarlZeiss.Vision.Api/CarlZeiss.Vision.Api.csproj
 ```
 
-Migrations live in `src/CarlZeiss.Vision.Api/DL/Migrations`. A design-time factory (`AppDbContextFactory`) lets EF tools build the model without starting the web host.
+Migrations live in `4.DL/CarlZeiss.Vision.DL/Migrations`. A design-time factory (`AppDbContextDesignTimeFactory`) lets EF tools build the model without starting the web host.
+
+The shared contracts package can be created with:
+
+```bash
+dotnet pack 2.BL/CarlZeiss.Vision.BL.Contracts/CarlZeiss.Vision.BL.Contracts.csproj -c Release
+```
 
 ## Observability
 
@@ -168,15 +180,24 @@ Migrations live in `src/CarlZeiss.Vision.Api/DL/Migrations`. A design-time facto
 ## Project structure
 
 ```text
-src/CarlZeiss.Vision.Api/
-  BL/            application logic and persistence/security contracts
-  Common/        errors, security (password hashing, JWT), observability
-  DL/            persistence adapters: context, configurations, repositories, migrations, seeding
-  DM/            domain model: entities and business rules
-  SL/            API layer: controllers, DTOs, middleware
-tests/
-  CarlZeiss.Vision.Api.UnitTests/          TL/UnitTests
-  CarlZeiss.Vision.Api.IntegrationTests/   TL/IntegrationTests
+1.SL/CarlZeiss.Vision.Api/
+  Controllers/       API controllers
+  Middleware/        HTTP error handling
+2.BL/
+  CarlZeiss.Vision.BL.Common/
+  CarlZeiss.Vision.BL.Contracts/
+  CarlZeiss.Vision.BL.Validations/
+3.DM/CarlZeiss.Vision.DM/Entities/
+  Product.cs, ProductInventory.cs, ProductType.cs, User.cs
+4.DL/CarlZeiss.Vision.DL/
+  AppDbContext.cs, EntityConfigurations.cs, DataLayerServiceCollectionExtensions.cs
+  Repositories/Interface/
+  Repositories/Impl/
+  Migrations/, Seeding/, UnitOfWork/
+5.TL/
+  CarlZeiss.Vision.TL.UnitTests/           Controllers, Domain, Repositories, Services, Validations
+  CarlZeiss.Vision.TL.IntegrationTests/
+CarlZeissVisionApi.slnx
 Dockerfile
 docker-compose.yml
 DECISIONS.md

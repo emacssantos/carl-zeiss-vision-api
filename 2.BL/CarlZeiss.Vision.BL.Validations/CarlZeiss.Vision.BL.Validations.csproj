@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CarlZeiss.Vision.BL.Contracts\CarlZeiss.Vision.BL.Contracts.csproj" />
+    <ProjectReference Include="..\CarlZeiss.Vision.BL.Common\CarlZeiss.Vision.BL.Common.csproj" />
+  </ItemGroup>
+
+</Project>
