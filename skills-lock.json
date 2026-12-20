@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "code-review": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "014b298998ad3256206d38c2c4b78a52769476c4d061be8dd164a9522df298ee",
+      "installMode": "copy",
+      "skillPath": "engineering/skills/code-review/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
