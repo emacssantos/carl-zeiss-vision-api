@@ -15,20 +15,21 @@ namespace CarlZeiss.Vision.BL.Common.Services.Interface;
 public interface IProductService
 {
     /// <summary>
-    /// Gets all active products with product type and current stock.
+    /// Gets all active products and only the requested associated data.
     /// </summary>
-    /// <param name="request">The pagination and identifier filter.</param>
+    /// <param name="request">Pagination, identifier filters, and optional associated-data includes.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The requested page of products ordered by name.</returns>
-    Task<Result<IReadOnlyList<ProductResponse>>> GetAllAsync(ListRequest request, CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<ProductResponse>>> GetAllAsync(GetProductsRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets an active product by identifier.
     /// </summary>
     /// <param name="id">The six-digit product identifier.</param>
+    /// <param name="request">Optional associated-data includes.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The product, or a not-found failure.</returns>
-    Task<Result<ProductResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    Task<Result<ProductResponse>> GetByIdAsync(int id, GetProductByIdRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Creates a product after validation and uniqueness checks.
@@ -76,19 +77,17 @@ public interface IProductService
     /// Searches active products by a partial name match.
     /// </summary>
     /// <param name="name">The partial product name.</param>
-    /// <param name="request">The pagination and identifier filter.</param>
+    /// <param name="request">Search text, pagination, identifier filters, and optional associated-data includes.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The requested page of matching products ordered by name.</returns>
-    Task<Result<IReadOnlyList<ProductResponse>>> SearchByNameAsync(string name, ListRequest request, CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<ProductResponse>>> SearchByNameAsync(SearchProductsRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets active products whose available stock is within an inclusive range.
     /// </summary>
-    /// <param name="minimum">The inclusive minimum stock.</param>
-    /// <param name="maximum">The inclusive maximum stock.</param>
-    /// <param name="request">The pagination and identifier filter.</param>
+    /// <param name="request">The stock range, pagination, and optional associated-data includes.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The requested page of products in the stock range.</returns>
-    Task<Result<IReadOnlyList<ProductResponse>>> GetByStockRangeAsync(int minimum, int maximum, ListRequest request, CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<ProductResponse>>> GetByStockRangeAsync(GetStockLevelProductsRequest request, CancellationToken cancellationToken = default);
 
 }

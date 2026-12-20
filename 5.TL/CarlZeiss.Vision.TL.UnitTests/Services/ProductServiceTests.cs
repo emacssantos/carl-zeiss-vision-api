@@ -7,6 +7,7 @@ using CarlZeiss.Vision.BL.Contracts.Requests;
 using CarlZeiss.Vision.DM.Entities;
 using CarlZeiss.Vision.DL;
 using CarlZeiss.Vision.DL.Repositories.Interface;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 using CarlZeiss.Vision.DL.UnitOfWork;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -44,6 +45,11 @@ public sealed class ProductServiceTests
     /// </summary>
     public ProductServiceTests()
     {
+        _productRepository
+            .Setup(repository => repository.FindByCriteriaAsync(
+                It.IsAny<ProductCriteria>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Product>());
         _productRepository
             .Setup(repository => repository.CreateProduct(
                 It.IsAny<string>(),
@@ -275,7 +281,7 @@ public sealed class ProductServiceTests
         _productRepository
             .Setup(repository => repository.GetByIdWithInventoryAsync(123456, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Product?)null);
-        var result = await _service.GetByIdAsync(123456);
+        var result = await _service.GetByIdAsync(123456, new GetProductByIdRequest());
         result.IsSuccess.Should().BeFalse();
         result.ErrorCode.Should().Be(ErrorCodes.ProductNotFound);
     }
@@ -286,9 +292,8 @@ public sealed class ProductServiceTests
     [Fact]
     public async Task SearchAndStockRange_WithInvalidInput_ReturnValidationFailed()
     {
-        var request = new ListRequest();
-        var search = await _service.SearchByNameAsync(" ", request);
-        var range = await _service.GetByStockRangeAsync(10, 1, request);
+        var search = await _service.SearchByNameAsync(new SearchProductsRequest(" "));
+        var range = await _service.GetByStockRangeAsync(new GetStockLevelProductsRequest(10, 1));
         search.ErrorCode.Should().Be(ErrorCodes.ValidationFailed);
         range.ErrorCode.Should().Be(ErrorCodes.ValidationFailed);
     }

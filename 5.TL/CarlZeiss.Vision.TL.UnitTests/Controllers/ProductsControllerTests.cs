@@ -18,7 +18,7 @@ public sealed class ProductsControllerTests
         var products = new[] { CreateProductResponse(100001, "ZEISS One") };
         var service = new Mock<IProductService>();
         service
-            .Setup(productService => productService.GetAllAsync(It.IsAny<ListRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(productService => productService.GetAllAsync(It.IsAny<GetProductsRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<IReadOnlyList<ProductResponse>>.Success(products));
         var controller = new ProductsController(service.Object);
 

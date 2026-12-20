@@ -36,7 +36,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets all active products including available stock.
+    /// Gets all active products, optionally including product type and inventory data.
     /// </summary>
     /// <param name="request">Pagination and optional identifier filters.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
@@ -47,23 +47,27 @@ public sealed class ProductsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetAll([FromQuery] GetProductsRequest request, CancellationToken cancellationToken)
     {
-        var result = await _productService.GetAllAsync(request.ToServiceListRequest(), cancellationToken);
+        var result = await _productService.GetAllAsync(request, cancellationToken);
         return ApiProblem.Execute(result, products => Ok(products.Select(GetProductsResponse.From).ToArray()));
     }
 
     /// <summary>
     /// Gets one active product by its six-digit identifier.
     /// </summary>
-    /// <param name="request">The route identifier for the product.</param>
+    /// <param name="id">The route identifier for the product.</param>
+    /// <param name="request">Optional associated-data includes.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>The product including available stock.</returns>
+    /// <returns>The product and any requested associated data.</returns>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(GetProductByIdResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById([FromRoute] GetProductByIdRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById(
+        [FromRoute] int id,
+        [FromQuery] GetProductByIdRequest request,
+        CancellationToken cancellationToken)
     {
-        var result = await _productService.GetByIdAsync(request.Id, cancellationToken);
+        var result = await _productService.GetByIdAsync(id, request, cancellationToken);
         return ApiProblem.Execute(result, product => Ok(GetProductByIdResponse.From(product)));
     }
 
@@ -202,7 +206,7 @@ public sealed class ProductsController : ControllerBase
     /// </summary>
     /// <param name="request">Search text, pagination, and optional identifier filters.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Matching products including available stock.</returns>
+    /// <returns>Matching products and any requested associated data.</returns>
     [HttpGet("search")]
     [ProducesResponseType(typeof(IReadOnlyList<SearchProductsResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -211,15 +215,12 @@ public sealed class ProductsController : ControllerBase
         [FromQuery] SearchProductsRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await _productService.SearchByNameAsync(
-            request.Name,
-            request.ToServiceListRequest(),
-            cancellationToken);
+        var result = await _productService.SearchByNameAsync(request, cancellationToken);
         return ApiProblem.Execute(result, products => Ok(products.Select(SearchProductsResponse.From).ToArray()));
     }
 
     /// <summary>
-    /// Gets active products within an inclusive available-stock range.
+    /// Gets active products within an inclusive available-stock range, optionally including associated data.
     /// </summary>
     /// <param name="request">Stock bounds, pagination, and optional identifier filters.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
@@ -232,11 +233,7 @@ public sealed class ProductsController : ControllerBase
         [FromQuery] GetStockLevelProductsRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await _productService.GetByStockRangeAsync(
-            request.Min,
-            request.Max,
-            request.ToServiceListRequest(),
-            cancellationToken);
+        var result = await _productService.GetByStockRangeAsync(request, cancellationToken);
         return ApiProblem.Execute(result, products => Ok(products.Select(GetStockLevelProductsResponse.From).ToArray()));
     }
 }

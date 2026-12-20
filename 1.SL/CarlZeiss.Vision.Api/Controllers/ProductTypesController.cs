@@ -42,7 +42,7 @@ public sealed class ProductTypesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetAll([FromQuery] GetProductTypesRequest request, CancellationToken cancellationToken)
     {
-        var result = await _productTypesService.GetAllAsync(request.ToServiceListRequest(), cancellationToken);
+        var result = await _productTypesService.GetAllAsync(request, cancellationToken);
         return ApiProblem.Execute(result, types => Ok(types.Select(GetProductTypesResponse.From).ToArray()));
     }
 }

@@ -1,4 +1,5 @@
 using CarlZeiss.Vision.DL;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 using CarlZeiss.Vision.DL.Repositories.Interface;
 using CarlZeiss.Vision.DM.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -107,26 +108,102 @@ public sealed class ProductRepository : GenericRepository<Product>, IProductRepo
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Product>> GetAllWithInventoryAsync(
-        int pageIndex,
-        int pageSize,
-        int[]? ids,
+    public async Task<IReadOnlyList<Product>> FindByCriteriaAsync(
+        ProductCriteria criteria,
         CancellationToken cancellationToken = default)
     {
-        var query = DbSet.AsNoTracking()
-            .Include(product => product.ProductType)
-            .Include(product => product.ProductInventory)
-            .Where(product => product.IsActive)
-            .AsQueryable();
-        if (ids is { Length: > 0 })
+        ArgumentNullException.ThrowIfNull(criteria);
+
+        IQueryable<Product> query = DbSet;
+        if (!criteria.TrackChanges)
         {
-            query = query.Where(product => ids.Contains(product.Id));
+            query = query.AsNoTracking();
+        }
+
+        if (criteria.IncludeProductType)
+        {
+            query = query.Include(product => product.ProductType);
+        }
+
+        if (criteria.IncludeProductInventory)
+        {
+            query = query.Include(product => product.ProductInventory);
+        }
+
+        if (criteria.Id.HasValue)
+        {
+            query = query.Where(product => product.Id == criteria.Id.Value);
+        }
+
+        if (criteria.Ids is { Length: > 0 })
+        {
+            query = query.Where(product => criteria.Ids.Contains(product.Id));
+        }
+
+        if (criteria.Name is not null)
+        {
+            query = query.Where(product => product.Name == criteria.Name);
+        }
+
+        if (criteria.NameContains is not null)
+        {
+            query = query.Where(product => product.Name.Contains(criteria.NameContains));
+        }
+
+        if (criteria.Description is not null)
+        {
+            query = query.Where(product => product.Description == criteria.Description);
+        }
+
+        if (criteria.Price.HasValue)
+        {
+            query = query.Where(product => product.Price == criteria.Price.Value);
+        }
+
+        if (criteria.MinimumPrice.HasValue)
+        {
+            query = query.Where(product => product.Price >= criteria.MinimumPrice.Value);
+        }
+
+        if (criteria.MaximumPrice.HasValue)
+        {
+            query = query.Where(product => product.Price <= criteria.MaximumPrice.Value);
+        }
+
+        if (criteria.ProductTypeId.HasValue)
+        {
+            query = query.Where(product => product.ProductTypeId == criteria.ProductTypeId.Value);
+        }
+
+        if (criteria.IsActive.HasValue)
+        {
+            query = query.Where(product => product.IsActive == criteria.IsActive.Value);
+        }
+
+        if (criteria.CreatedAt.HasValue)
+        {
+            query = query.Where(product => product.CreatedAt == criteria.CreatedAt.Value);
+        }
+
+        if (criteria.UpdatedAt.HasValue)
+        {
+            query = query.Where(product => product.UpdatedAt == criteria.UpdatedAt.Value);
+        }
+
+        if (criteria.MinimumStock.HasValue)
+        {
+            query = query.Where(product => product.ProductInventory.QuantityAvailable >= criteria.MinimumStock.Value);
+        }
+
+        if (criteria.MaximumStock.HasValue)
+        {
+            query = query.Where(product => product.ProductInventory.QuantityAvailable <= criteria.MaximumStock.Value);
         }
 
         return await query
             .OrderBy(product => product.Name)
-            .Skip(checked(pageIndex * pageSize))
-            .Take(pageSize)
+            .Skip(checked(criteria.PageIndex * criteria.PageSize))
+            .Take(criteria.PageSize)
             .ToListAsync(cancellationToken);
     }
 
@@ -151,56 +228,5 @@ public sealed class ProductRepository : GenericRepository<Product>, IProductRepo
         return await DbSet.AsNoTracking().AnyAsync(
             product => product.IsActive && product.Name == name && (!excludingProductId.HasValue || product.Id != excludingProductId.Value),
             cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Product>> SearchByNameAsync(
-        string name,
-        int pageIndex,
-        int pageSize,
-        int[]? ids,
-        CancellationToken cancellationToken = default)
-    {
-        var query = DbSet.AsNoTracking()
-            .Include(product => product.ProductType)
-            .Include(product => product.ProductInventory)
-            .Where(product => product.IsActive && product.Name.Contains(name))
-            .AsQueryable();
-        if (ids is { Length: > 0 })
-        {
-            query = query.Where(product => ids.Contains(product.Id));
-        }
-
-        return await query
-            .OrderBy(product => product.Name)
-            .Skip(checked(pageIndex * pageSize))
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Product>> GetByStockRangeAsync(
-        int minimum,
-        int maximum,
-        int pageIndex,
-        int pageSize,
-        int[]? ids,
-        CancellationToken cancellationToken = default)
-    {
-        var query = DbSet.AsNoTracking()
-            .Include(product => product.ProductType)
-            .Include(product => product.ProductInventory)
-            .Where(product => product.IsActive && product.ProductInventory.QuantityAvailable >= minimum && product.ProductInventory.QuantityAvailable <= maximum)
-            .AsQueryable();
-        if (ids is { Length: > 0 })
-        {
-            query = query.Where(product => ids.Contains(product.Id));
-        }
-
-        return await query
-            .OrderBy(product => product.Name)
-            .Skip(checked(pageIndex * pageSize))
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
     }
 }

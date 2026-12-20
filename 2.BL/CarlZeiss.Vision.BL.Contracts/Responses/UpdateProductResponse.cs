@@ -11,8 +11,8 @@ public sealed record UpdateProductResponse(
     string? Description,
     decimal Price,
     int ProductTypeId,
-    string ProductTypeName,
-    int StockQuantity,
+    string? ProductTypeName,
+    int? StockQuantity,
     bool IsActive,
     DateTime CreatedAt,
     DateTime? UpdatedAt)

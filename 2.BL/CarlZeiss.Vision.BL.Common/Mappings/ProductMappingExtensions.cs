@@ -19,8 +19,8 @@ public static class ProductMappingExtensions
             product.Description,
             product.Price,
             product.ProductTypeId,
-            product.ProductType?.Name ?? string.Empty,
-            product.ProductInventory?.QuantityAvailable ?? 0,
+            product.ProductType?.Name,
+            product.ProductInventory?.QuantityAvailable,
             product.IsActive,
             product.CreatedAt,
             product.UpdatedAt);

@@ -1,6 +1,7 @@
 using CarlZeiss.Vision.BL.Common.Services;
 using CarlZeiss.Vision.BL.Contracts.Requests;
 using CarlZeiss.Vision.DL.Repositories.Interface;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 using CarlZeiss.Vision.DM.Entities;
 using CarlZeiss.Vision.BL.Contracts.Responses;
 using CarlZeiss.Vision.BL.Validations.Validators;
@@ -16,10 +17,8 @@ public sealed class ProductTypesServiceTests
     {
         var repository = new Mock<IProductTypeRepository>();
         repository
-            .Setup(productTypeRepository => productTypeRepository.GetAllOrderedAsync(
-                It.IsAny<int>(),
-                It.IsAny<int>(),
-                It.IsAny<int[]?>(),
+            .Setup(productTypeRepository => productTypeRepository.FindByCriteriaAsync(
+                It.IsAny<ProductTypeCriteria>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -28,7 +27,7 @@ public sealed class ProductTypesServiceTests
             });
         var service = new ProductTypesService(repository.Object, new ListRequestValidator());
 
-        var result = await service.GetAllAsync(new ListRequest());
+        var result = await service.GetAllAsync(new GetProductTypesRequest());
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().BeEquivalentTo(new[]

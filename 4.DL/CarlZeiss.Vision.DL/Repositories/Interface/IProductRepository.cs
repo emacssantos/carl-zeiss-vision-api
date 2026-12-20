@@ -1,4 +1,5 @@
 using CarlZeiss.Vision.DM.Entities;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 
 namespace CarlZeiss.Vision.DL.Repositories.Interface;
 
@@ -13,9 +14,7 @@ public interface IProductRepository : IGenericRepository<Product>
     ProductInventory CreateInitialInventory(int initialQuantity);
     void IncrementStock(ProductInventory inventory, int quantity);
     void DecrementStock(ProductInventory inventory, int quantity);
-    Task<IReadOnlyList<Product>> GetAllWithInventoryAsync(int pageIndex, int pageSize, int[]? ids, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Product>> FindByCriteriaAsync(ProductCriteria criteria, CancellationToken cancellationToken = default);
     Task<Product?> GetByIdWithInventoryAsync(int id, bool trackChanges, CancellationToken cancellationToken = default);
     Task<bool> NameExistsAsync(string name, int? excludingProductId, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<Product>> SearchByNameAsync(string name, int pageIndex, int pageSize, int[]? ids, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<Product>> GetByStockRangeAsync(int minimum, int maximum, int pageIndex, int pageSize, int[]? ids, CancellationToken cancellationToken = default);
 }

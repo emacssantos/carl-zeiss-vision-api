@@ -87,26 +87,31 @@ public sealed class ProductService : IProductService
     }
 
     /// <inheritdoc />
-    public async Task<Result<IReadOnlyList<ProductResponse>>> GetAllAsync(ListRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<ProductResponse>>> GetAllAsync(GetProductsRequest request, CancellationToken cancellationToken = default)
     {
-        var validationMessage = await ListRequestValidationMessageAsync(request, cancellationToken);
+        var validationMessage = await ListRequestValidationMessageAsync(request.ToListRequest(), cancellationToken);
         if (validationMessage is not null)
         {
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, validationMessage);
         }
 
-        var products = await _productRepository.GetAllWithInventoryAsync(
-            request.PageIndex,
-            request.PageSize,
-            request.Ids,
-            cancellationToken);
+        var products = await _productRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
         return Result<IReadOnlyList<ProductResponse>>.Success(products.ToResponse());
     }
 
     /// <inheritdoc />
-    public async Task<Result<ProductResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Result<ProductResponse>> GetByIdAsync(
+        int id,
+        GetProductByIdRequest request,
+        CancellationToken cancellationToken = default)
     {
-        var product = await _productRepository.GetByIdWithInventoryAsync(id, trackChanges: false, cancellationToken);
+        ArgumentNullException.ThrowIfNull(request);
+        if (id <= 0)
+        {
+            return Result<ProductResponse>.Failure(ErrorCodes.ValidationFailed, "Product identifier is required.");
+        }
+
+        var product = (await _productRepository.FindByCriteriaAsync(request.ToCriteria(id), cancellationToken)).FirstOrDefault();
         return product is null
             ? Result<ProductResponse>.Failure(ErrorCodes.ProductNotFound, "Product was not found.")
             : Result<ProductResponse>.Success(product.ToResponse());
@@ -288,55 +293,43 @@ public sealed class ProductService : IProductService
 
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ProductResponse>>> SearchByNameAsync(
-        string name,
-        ListRequest request,
+        SearchProductsRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        ArgumentNullException.ThrowIfNull(request);
+        if (string.IsNullOrWhiteSpace(request.Name))
         {
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, "Search name is required.");
         }
 
-        var validationMessage = await ListRequestValidationMessageAsync(request, cancellationToken);
+        var validationMessage = await ListRequestValidationMessageAsync(request.ToListRequest(), cancellationToken);
         if (validationMessage is not null)
         {
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, validationMessage);
         }
 
-        var products = await _productRepository.SearchByNameAsync(
-            name.Trim(),
-            request.PageIndex,
-            request.PageSize,
-            request.Ids,
-            cancellationToken);
+        var products = await _productRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
         return Result<IReadOnlyList<ProductResponse>>.Success(products.ToResponse());
     }
 
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ProductResponse>>> GetByStockRangeAsync(
-        int minimum,
-        int maximum,
-        ListRequest request,
+        GetStockLevelProductsRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (minimum < 0 || maximum < minimum)
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.Min < 0 || request.Max < request.Min)
         {
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, "Stock range is invalid. Minimum must be zero or greater and maximum must be greater than or equal to minimum.");
         }
 
-        var validationMessage = await ListRequestValidationMessageAsync(request, cancellationToken);
+        var validationMessage = await ListRequestValidationMessageAsync(request.ToListRequest(), cancellationToken);
         if (validationMessage is not null)
         {
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, validationMessage);
         }
 
-        var products = await _productRepository.GetByStockRangeAsync(
-            minimum,
-            maximum,
-            request.PageIndex,
-            request.PageSize,
-            request.Ids,
-            cancellationToken);
+        var products = await _productRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
         return Result<IReadOnlyList<ProductResponse>>.Success(products.ToResponse());
     }
 

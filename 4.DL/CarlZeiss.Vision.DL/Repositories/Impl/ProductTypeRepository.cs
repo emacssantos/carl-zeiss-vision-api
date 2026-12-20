@@ -1,4 +1,5 @@
 using CarlZeiss.Vision.DL;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 using CarlZeiss.Vision.DL.Repositories.Interface;
 using CarlZeiss.Vision.DM.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -30,22 +31,42 @@ public sealed class ProductTypeRepository : GenericRepository<ProductType>, IPro
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ProductType>> GetAllOrderedAsync(
-        int pageIndex,
-        int pageSize,
-        int[]? ids,
+    public async Task<IReadOnlyList<ProductType>> FindByCriteriaAsync(
+        ProductTypeCriteria criteria,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(criteria);
+
         var query = DbSet.AsNoTracking();
-        if (ids is { Length: > 0 })
+        if (criteria.Id.HasValue)
         {
-            query = query.Where(type => ids.Contains(type.Id));
+            query = query.Where(type => type.Id == criteria.Id.Value);
+        }
+
+        if (criteria.Ids is { Length: > 0 })
+        {
+            query = query.Where(type => criteria.Ids.Contains(type.Id));
+        }
+
+        if (criteria.Name is not null)
+        {
+            query = query.Where(type => type.Name == criteria.Name);
+        }
+
+        if (criteria.NameContains is not null)
+        {
+            query = query.Where(type => type.Name.Contains(criteria.NameContains));
+        }
+
+        if (criteria.Description is not null)
+        {
+            query = query.Where(type => type.Description == criteria.Description);
         }
 
         return await query
             .OrderBy(type => type.Name)
-            .Skip(checked(pageIndex * pageSize))
-            .Take(pageSize)
+            .Skip(checked(criteria.PageIndex * criteria.PageSize))
+            .Take(criteria.PageSize)
             .ToListAsync(cancellationToken);
     }
 }

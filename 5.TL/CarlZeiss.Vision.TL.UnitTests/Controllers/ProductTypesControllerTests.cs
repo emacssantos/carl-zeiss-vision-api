@@ -21,7 +21,7 @@ public sealed class ProductTypesControllerTests
         };
         var service = new Mock<IProductTypesService>();
         service
-            .Setup(productTypesService => productTypesService.GetAllAsync(It.IsAny<ListRequest>(), It.IsAny<CancellationToken>()))
+            .Setup(productTypesService => productTypesService.GetAllAsync(It.IsAny<GetProductTypesRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result<IReadOnlyList<ProductTypeResponse>>.Success(
                 productTypes.Select(type => new ProductTypeResponse(type.Id, type.Name, type.Description)).ToArray()));
         var controller = new ProductTypesController(service.Object);
@@ -31,7 +31,7 @@ public sealed class ProductTypesControllerTests
         var okResult = result.Should().BeOfType<OkObjectResult>().Subject;
         okResult.Value.Should().BeEquivalentTo(productTypes);
         service.Verify(productTypesService => productTypesService.GetAllAsync(
-            It.IsAny<ListRequest>(),
+            It.IsAny<GetProductTypesRequest>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 }

@@ -60,19 +60,39 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     }
 
     /// <summary>
-    /// Verifies the product list includes current stock.
+    /// Verifies associated product data is omitted unless explicitly requested.
     /// </summary>
     [Fact]
-    public async Task GetProducts_ReturnsAvailableStock()
+    public async Task GetProducts_OnlyReturnsAssociatedDataWhenRequested()
     {
         var created = await CreateProductAsync("Integration List Widget", 12);
 
         var response = await _client.GetAsync("/api/products");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadAsStringAsync();
-        body.Should().Contain(created.Id.ToString());
-        body.Should().Contain("\"stockQuantity\":12");
+        using (var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync()))
+        {
+            var product = document.RootElement.EnumerateArray()
+                .Single(item => item.GetProperty("id").GetInt32() == created.Id);
+            product.GetProperty("productTypeName").ValueKind.Should().Be(JsonValueKind.Null);
+            product.GetProperty("stockQuantity").ValueKind.Should().Be(JsonValueKind.Null);
+        }
+
+        var includedResponse = await _client.GetAsync(
+            "/api/products?includeProductType=true&includeProductInventory=true");
+        includedResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var includedDocument = JsonDocument.Parse(await includedResponse.Content.ReadAsStringAsync());
+        var includedProduct = includedDocument.RootElement.EnumerateArray()
+            .Single(item => item.GetProperty("id").GetInt32() == created.Id);
+        includedProduct.GetProperty("productTypeName").GetString().Should().NotBeNullOrWhiteSpace();
+        includedProduct.GetProperty("stockQuantity").GetInt32().Should().Be(12);
+
+        var detailsResponse = await _client.GetAsync(
+            $"/api/products/{created.Id}?includeProductType=true&includeProductInventory=true");
+        detailsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var detailsDocument = JsonDocument.Parse(await detailsResponse.Content.ReadAsStringAsync());
+        detailsDocument.RootElement.GetProperty("productTypeName").GetString().Should().NotBeNullOrWhiteSpace();
+        detailsDocument.RootElement.GetProperty("stockQuantity").GetInt32().Should().Be(12);
     }
 
     /// <summary>
@@ -327,7 +347,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     /// <returns>The product projection.</returns>
     private async Task<ProductProjection> GetProductAsync(int id)
     {
-        var response = await _client.GetAsync($"/api/products/{id}");
+        var response = await _client.GetAsync($"/api/products/{id}?includeProductInventory=true");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         return await ReadProductAsync(response);
     }

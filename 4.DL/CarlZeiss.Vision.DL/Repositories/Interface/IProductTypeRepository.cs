@@ -1,4 +1,5 @@
 using CarlZeiss.Vision.DM.Entities;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 
 namespace CarlZeiss.Vision.DL.Repositories.Interface;
 
@@ -8,5 +9,5 @@ namespace CarlZeiss.Vision.DL.Repositories.Interface;
 public interface IProductTypeRepository : IGenericRepository<ProductType>
 {
     ProductType CreateProductType(string name, string? description);
-    Task<IReadOnlyList<ProductType>> GetAllOrderedAsync(int pageIndex, int pageSize, int[]? ids, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductType>> FindByCriteriaAsync(ProductTypeCriteria criteria, CancellationToken cancellationToken = default);
 }

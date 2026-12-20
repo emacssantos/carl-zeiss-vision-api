@@ -17,8 +17,13 @@ public sealed class ProductContractValidator : AbstractValidator<ProductContract
             .GreaterThan(0)
             .Must(price => decimal.Round(price, 2) == price);
         RuleFor(contract => contract.ProductTypeId).GreaterThan(0);
-        RuleFor(contract => contract.ProductTypeName).NotEmpty().MaximumLength(100);
-        RuleFor(contract => contract.StockQuantity).GreaterThanOrEqualTo(0);
+        RuleFor(contract => contract.ProductTypeName)
+            .NotEmpty()
+            .MaximumLength(100)
+            .When(contract => contract.ProductTypeName is not null);
+        RuleFor(contract => contract.StockQuantity)
+            .GreaterThanOrEqualTo(0)
+            .When(contract => contract.StockQuantity.HasValue);
         RuleFor(contract => contract.CreatedAt).NotEqual(default(DateTime));
         RuleFor(contract => contract.UpdatedAt)
             .GreaterThanOrEqualTo(contract => contract.CreatedAt)

@@ -8,8 +8,8 @@ namespace CarlZeiss.Vision.BL.Contracts.Entities;
 /// <param name="Description">The optional product description.</param>
 /// <param name="Price">The unit price.</param>
 /// <param name="ProductTypeId">The product type identifier.</param>
-/// <param name="ProductTypeName">The product type name.</param>
-/// <param name="StockQuantity">The currently available stock quantity.</param>
+/// <param name="ProductTypeName">The product type name, when the product type was included.</param>
+/// <param name="StockQuantity">The available stock quantity, when inventory was included.</param>
 /// <param name="IsActive">Whether the product is active.</param>
 /// <param name="CreatedAt">The creation timestamp in UTC.</param>
 /// <param name="UpdatedAt">The last update timestamp in UTC, if any.</param>
@@ -19,8 +19,8 @@ public abstract record ProductContract(
     string? Description,
     decimal Price,
     int ProductTypeId,
-    string ProductTypeName,
-    int StockQuantity,
+    string? ProductTypeName,
+    int? StockQuantity,
     bool IsActive,
     DateTime CreatedAt,
     DateTime? UpdatedAt) : IContractEntity, IResponseContract;

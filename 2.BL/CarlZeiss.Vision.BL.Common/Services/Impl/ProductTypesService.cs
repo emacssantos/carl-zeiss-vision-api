@@ -33,21 +33,18 @@ public sealed class ProductTypesService : IProductTypesService
 
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ProductTypeResponse>>> GetAllAsync(
-        ListRequest request,
+        GetProductTypesRequest request,
         CancellationToken cancellationToken = default)
     {
-        var validation = await _listRequestValidator.ValidateAsync(request, cancellationToken);
+        ArgumentNullException.ThrowIfNull(request);
+        var validation = await _listRequestValidator.ValidateAsync(request.ToListRequest(), cancellationToken);
         if (!validation.IsValid)
         {
             var message = string.Join("; ", validation.Errors.Select(error => error.ErrorMessage));
             return Result<IReadOnlyList<ProductTypeResponse>>.Failure(ErrorCodes.ValidationFailed, message);
         }
 
-        var productTypes = await _productTypeRepository.GetAllOrderedAsync(
-            request.PageIndex,
-            request.PageSize,
-            request.Ids,
-            cancellationToken);
+        var productTypes = await _productTypeRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
         return Result<IReadOnlyList<ProductTypeResponse>>.Success(productTypes.ToResponse());
     }
 }

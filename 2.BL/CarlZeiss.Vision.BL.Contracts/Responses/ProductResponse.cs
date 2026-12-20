@@ -3,7 +3,7 @@ using CarlZeiss.Vision.BL.Contracts.Entities;
 namespace CarlZeiss.Vision.BL.Contracts.Responses;
 
 /// <summary>
-/// Represents a product returned by the API, including current available stock.
+/// Represents a product returned by the API, with associated data only when requested.
 /// </summary>
 public sealed record ProductResponse(
     int Id,
@@ -11,8 +11,8 @@ public sealed record ProductResponse(
     string? Description,
     decimal Price,
     int ProductTypeId,
-    string ProductTypeName,
-    int StockQuantity,
+    string? ProductTypeName,
+    int? StockQuantity,
     bool IsActive,
     DateTime CreatedAt,
     DateTime? UpdatedAt)

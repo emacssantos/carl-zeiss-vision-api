@@ -65,10 +65,10 @@ public sealed class ValidatorTests
     /// Verifies the create-product request rejects an invalid product name.
     /// </summary>
     [Fact]
-    public void CreateProductRequestValidator_WithEmptyName_RejectsRequest()
+    public async Task CreateProductRequestValidator_WithEmptyName_RejectsRequest()
     {
-        var result = new CreateProductRequestValidator()
-            .Validate(new CreateProductRequest("", null, 10m, 1, 0));
+        var result = await new CreateProductRequestValidator(new CreateProductCommandValidator())
+            .ValidateAsync(new CreateProductRequest("", null, 10m, 1, 0));
 
         result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(error => error.PropertyName == nameof(CreateProductRequest.Name));
@@ -78,10 +78,10 @@ public sealed class ValidatorTests
     /// Verifies the update-product request rejects an invalid product type.
     /// </summary>
     [Fact]
-    public void UpdateProductRequestValidator_WithNonPositiveProductType_RejectsRequest()
+    public async Task UpdateProductRequestValidator_WithNonPositiveProductType_RejectsRequest()
     {
-        var result = new UpdateProductRequestValidator()
-            .Validate(new UpdateProductRequest("ZEISS Lens", null, 10m, 0));
+        var result = await new UpdateProductRequestValidator(new UpdateProductCommandValidator())
+            .ValidateAsync(new UpdateProductRequest("ZEISS Lens", null, 10m, 0));
 
         result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(error => error.PropertyName == nameof(UpdateProductRequest.ProductTypeId));
@@ -91,9 +91,10 @@ public sealed class ValidatorTests
     /// Verifies login requests enforce the minimum password length.
     /// </summary>
     [Fact]
-    public void LoginRequestValidator_WithShortPassword_RejectsRequest()
+    public async Task LoginRequestValidator_WithShortPassword_RejectsRequest()
     {
-        var result = new LoginRequestValidator().Validate(new LoginRequest("admin", "short"));
+        var result = await new LoginRequestValidator(new LoginCommandValidator())
+            .ValidateAsync(new LoginRequest("admin", "short"));
 
         result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(error => error.PropertyName == nameof(LoginRequest.Password));
@@ -115,12 +116,13 @@ public sealed class ValidatorTests
     /// Verifies product detail requests require a positive identifier.
     /// </summary>
     [Fact]
-    public void GetProductByIdRequestValidator_WithZeroId_RejectsRequest()
+    public void GetProductByIdRequestValidator_WithBlankRequestId_RejectsRequest()
     {
-        var result = new GetProductByIdRequestValidator().Validate(new GetProductByIdRequest(0));
+        var result = new GetProductByIdRequestValidator()
+            .Validate(new GetProductByIdRequest { RequestId = " " });
 
         result.IsValid.Should().BeFalse();
-        result.Errors.Should().Contain(error => error.PropertyName == nameof(GetProductByIdRequest.Id));
+        result.Errors.Should().Contain(error => error.PropertyName == nameof(GetProductByIdRequest.RequestId));
     }
 
     /// <summary>
@@ -211,6 +213,24 @@ public sealed class ValidatorTests
         new ProductContractValidator().Validate(product).IsValid.Should().BeFalse();
         new ProductTypeContractValidator().Validate(productType).IsValid.Should().BeFalse();
         new LoginResponseValidator().Validate(login).IsValid.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ProductContractValidator_AllowsAssociatedFieldsToBeOmitted()
+    {
+        var product = new ProductResponse(
+            100001,
+            "ZEISS Lens",
+            null,
+            10m,
+            1,
+            null,
+            null,
+            true,
+            DateTime.UtcNow,
+            null);
+
+        new ProductContractValidator().Validate(product).IsValid.Should().BeTrue();
     }
 
     /// <summary>

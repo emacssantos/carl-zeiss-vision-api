@@ -15,5 +15,5 @@ public interface IProductTypesService
     /// <param name="request">The pagination and identifier filter.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>The requested page of product types ordered by name.</returns>
-    Task<Result<IReadOnlyList<ProductTypeResponse>>> GetAllAsync(ListRequest request, CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<ProductTypeResponse>>> GetAllAsync(GetProductTypesRequest request, CancellationToken cancellationToken = default);
 }

@@ -1,5 +1,6 @@
 using CarlZeiss.Vision.DL;
 using CarlZeiss.Vision.DL.Repositories.Impl;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 using CarlZeiss.Vision.DM.Entities;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -182,7 +183,7 @@ public sealed class ProductRepositoryTests
     }
 
     [Fact]
-    public async Task GetAllWithInventoryAsync_ReturnsActiveProductsSortedAndHydrated()
+    public async Task FindByCriteriaAsync_IncludesRequestedNavigationsAndReturnsActiveProducts()
     {
         await using var context = CreateContext();
         var productTypeId = await AddProductTypeAsync(context);
@@ -193,7 +194,13 @@ public sealed class ProductRepositoryTests
         await context.SaveChangesAsync();
         var repository = new ProductRepository(context);
 
-        var result = await repository.GetAllWithInventoryAsync(pageIndex: 0, pageSize: 20, ids: null);
+        var result = await repository.FindByCriteriaAsync(new ProductCriteria
+        {
+            IsActive = true,
+            PageSize = 20,
+            IncludeProductType = true,
+            IncludeProductInventory = true
+        });
 
         result.Select(product => product.Name).Should().Equal("Alpha", "Zenith");
         result[0].ProductType.Name.Should().Be("Eyewear");
@@ -201,7 +208,7 @@ public sealed class ProductRepositoryTests
     }
 
     [Fact]
-    public async Task GetAllWithInventoryAsync_AppliesIdFilterBeforePagination()
+    public async Task FindByCriteriaAsync_AppliesIdFilterBeforePagination()
     {
         await using var context = CreateContext();
         var productTypeId = await AddProductTypeAsync(context);
@@ -210,12 +217,30 @@ public sealed class ProductRepositoryTests
         await AddProductAsync(context, productTypeId, "Alpha", 1);
         var repository = new ProductRepository(context);
 
-        var result = await repository.GetAllWithInventoryAsync(
-            pageIndex: 1,
-            pageSize: 1,
-            ids: [bravo.Id, charlie.Id]);
+        var result = await repository.FindByCriteriaAsync(new ProductCriteria
+        {
+            IsActive = true,
+            PageIndex = 1,
+            PageSize = 1,
+            Ids = [bravo.Id, charlie.Id]
+        });
 
         result.Select(product => product.Name).Should().Equal("Charlie");
+    }
+
+    [Fact]
+    public async Task FindByCriteriaAsync_DoesNotLoadAssociatedEntitiesByDefault()
+    {
+        await using var context = CreateContext();
+        var productTypeId = await AddProductTypeAsync(context);
+        await AddProductAsync(context, productTypeId, "No Includes", 4);
+        var repository = new ProductRepository(context);
+
+        var result = await repository.FindByCriteriaAsync(new ProductCriteria { IsActive = true });
+
+        result.Should().ContainSingle();
+        result[0].ProductType.Should().BeNull();
+        result[0].ProductInventory.Should().BeNull();
     }
 
     [Fact]
@@ -252,7 +277,7 @@ public sealed class ProductRepositoryTests
     }
 
     [Fact]
-    public async Task SearchByNameAsync_ReturnsMatchingActiveProductsInNameOrder()
+    public async Task FindByCriteriaAsync_FiltersByPartialName()
     {
         await using var context = CreateContext();
         var productTypeId = await AddProductTypeAsync(context);
@@ -264,13 +289,18 @@ public sealed class ProductRepositoryTests
         await context.SaveChangesAsync();
         var repository = new ProductRepository(context);
 
-        var result = await repository.SearchByNameAsync("Vision", pageIndex: 0, pageSize: 20, ids: null);
+        var result = await repository.FindByCriteriaAsync(new ProductCriteria
+        {
+            IsActive = true,
+            NameContains = "Vision",
+            PageSize = 20
+        });
 
         result.Select(product => product.Name).Should().Equal("Vision A", "Vision Z");
     }
 
     [Fact]
-    public async Task GetByStockRangeAsync_IncludesBoundsAndExcludesInactiveProducts()
+    public async Task FindByCriteriaAsync_FiltersByStockRange()
     {
         await using var context = CreateContext();
         var productTypeId = await AddProductTypeAsync(context);
@@ -282,7 +312,13 @@ public sealed class ProductRepositoryTests
         await context.SaveChangesAsync();
         var repository = new ProductRepository(context);
 
-        var result = await repository.GetByStockRangeAsync(minimum: 3, maximum: 5, pageIndex: 0, pageSize: 20, ids: null);
+        var result = await repository.FindByCriteriaAsync(new ProductCriteria
+        {
+            IsActive = true,
+            MinimumStock = 3,
+            MaximumStock = 5,
+            PageSize = 20
+        });
 
         result.Select(product => product.Name).Should().Equal("AtMaximum", "AtMinimum");
     }

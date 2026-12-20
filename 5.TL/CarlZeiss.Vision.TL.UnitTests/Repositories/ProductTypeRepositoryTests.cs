@@ -1,4 +1,5 @@
 using CarlZeiss.Vision.DL;
+using CarlZeiss.Vision.DL.Repositories.Criteria;
 using CarlZeiss.Vision.DL.Repositories.Impl;
 using CarlZeiss.Vision.DM.Entities;
 using FluentAssertions;
@@ -37,7 +38,7 @@ public sealed class ProductTypeRepositoryTests
     }
 
     [Fact]
-    public async Task GetAllOrderedAsync_ReturnsTypesInNameOrder()
+    public async Task FindByCriteriaAsync_ReturnsTypesInNameOrder()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -49,13 +50,13 @@ public sealed class ProductTypeRepositoryTests
             repository.CreateProductType("Eyewear", null));
         await context.SaveChangesAsync();
 
-        var result = await repository.GetAllOrderedAsync(pageIndex: 0, pageSize: 20, ids: null);
+        var result = await repository.FindByCriteriaAsync(new ProductTypeCriteria { PageSize = 20 });
 
         result.Select(productType => productType.Name).Should().Equal("Eyewear", "Sunglasses");
     }
 
     [Fact]
-    public async Task GetAllOrderedAsync_AppliesIdFilterBeforePagination()
+    public async Task FindByCriteriaAsync_AppliesIdFilterBeforePagination()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -68,10 +69,12 @@ public sealed class ProductTypeRepositoryTests
         context.ProductTypes.AddRange(sunglasses, eyewear, accessories);
         await context.SaveChangesAsync();
 
-        var result = await repository.GetAllOrderedAsync(
-            pageIndex: 1,
-            pageSize: 1,
-            ids: [eyewear.Id, sunglasses.Id]);
+        var result = await repository.FindByCriteriaAsync(new ProductTypeCriteria
+        {
+            PageIndex = 1,
+            PageSize = 1,
+            Ids = [eyewear.Id, sunglasses.Id]
+        });
 
         result.Select(productType => productType.Name).Should().Equal("Sunglasses");
     }
