@@ -15,6 +15,10 @@ Content-Type: application/json
 GET {{baseUrl}}/api/products
 Authorization: Bearer {{token}}
 
+### List products with product types and inventory
+GET {{baseUrl}}/api/products?includeProductType=true&includeProductInventory=true
+Authorization: Bearer {{token}}
+
 ### Create a product
 POST {{baseUrl}}/api/products
 Authorization: Bearer {{token}}

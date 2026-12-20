@@ -23,7 +23,10 @@ public static class ProductMappingExtensions
             product.ProductInventory?.QuantityAvailable,
             product.IsActive,
             product.CreatedAt,
-            product.UpdatedAt);
+            product.UpdatedAt)
+        {
+            ProductType = product.ProductType?.ToResponse()
+        };
     }
 
     /// <summary>

@@ -13,9 +13,13 @@ namespace CarlZeiss.Vision.TL.UnitTests.Controllers;
 public sealed class ProductsControllerTests
 {
     [Fact]
-    public async Task GetAll_ReturnsEndpointSpecificResponseArray()
+    public async Task GetAll_ReturnsProductsAndTypeLookup()
     {
-        var products = new[] { CreateProductResponse(100001, "ZEISS One") };
+        var product = CreateProductResponse(100001, "ZEISS One") with
+        {
+            ProductType = new ProductTypeResponse(1, "Eyewear", "Frames and glasses")
+        };
+        var products = new[] { product };
         var service = new Mock<IProductService>();
         service
             .Setup(productService => productService.GetAllAsync(It.IsAny<GetProductsRequest>(), It.IsAny<CancellationToken>()))
@@ -24,11 +28,13 @@ public sealed class ProductsControllerTests
 
         var result = await controller.GetAll(new GetProductsRequest(), CancellationToken.None);
 
-        var values = result.Should().BeOfType<OkObjectResult>().Subject.Value.Should()
-            .BeAssignableTo<GetProductsResponse[]>().Subject;
-        values.Should().ContainSingle()
-            .Which.Should().BeOfType<GetProductsResponse>()
+        var response = result.Should().BeOfType<OkObjectResult>().Subject.Value.Should()
+            .BeOfType<ProductListResponse>().Subject;
+        response.Products.Should().ContainSingle()
             .Which.Name.Should().Be("ZEISS One");
+        response.Products[0].ProductTypeId.Should().Be(1);
+        response.ProductTypesLookup.Should().ContainKey(1);
+        response.ProductTypesLookup[1].Name.Should().Be("Eyewear");
     }
 
     [Fact]

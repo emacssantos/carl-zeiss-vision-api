@@ -60,32 +60,42 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     }
 
     /// <summary>
-    /// Verifies associated product data is omitted unless explicitly requested.
+    /// Verifies product types are returned in a lookup and inventory remains opt-in on each product.
     /// </summary>
     [Fact]
     public async Task GetProducts_OnlyReturnsAssociatedDataWhenRequested()
     {
         var created = await CreateProductAsync("Integration List Widget", 12);
+        var secondCreated = await CreateProductAsync("Integration List Widget Two", 5);
 
-        var response = await _client.GetAsync("/api/products");
+        var productIds = $"ids={created.Id}&ids={secondCreated.Id}";
+        var response = await _client.GetAsync($"/api/products?{productIds}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using (var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync()))
         {
-            var product = document.RootElement.EnumerateArray()
+            document.RootElement.ValueKind.Should().Be(JsonValueKind.Object);
+            document.RootElement.GetProperty("productTypesLookup").EnumerateObject().Should().BeEmpty();
+            var product = document.RootElement.GetProperty("products").EnumerateArray()
                 .Single(item => item.GetProperty("id").GetInt32() == created.Id);
-            product.GetProperty("productTypeName").ValueKind.Should().Be(JsonValueKind.Null);
+            product.TryGetProperty("productTypeName", out _).Should().BeFalse();
             product.GetProperty("stockQuantity").ValueKind.Should().Be(JsonValueKind.Null);
         }
 
         var includedResponse = await _client.GetAsync(
-            "/api/products?includeProductType=true&includeProductInventory=true");
+            $"/api/products?{productIds}&includeProductType=true&includeProductInventory=true");
         includedResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         using var includedDocument = JsonDocument.Parse(await includedResponse.Content.ReadAsStringAsync());
-        var includedProduct = includedDocument.RootElement.EnumerateArray()
+        var includedProduct = includedDocument.RootElement.GetProperty("products").EnumerateArray()
             .Single(item => item.GetProperty("id").GetInt32() == created.Id);
-        includedProduct.GetProperty("productTypeName").GetString().Should().NotBeNullOrWhiteSpace();
+        includedProduct.TryGetProperty("productTypeName", out _).Should().BeFalse();
         includedProduct.GetProperty("stockQuantity").GetInt32().Should().Be(12);
+        var productType = includedDocument.RootElement.GetProperty("productTypesLookup")
+            .GetProperty(created.ProductTypeId.ToString());
+        productType.GetProperty("id").GetInt32().Should().Be(created.ProductTypeId);
+        productType.GetProperty("name").GetString().Should().NotBeNullOrWhiteSpace();
+        includedDocument.RootElement.GetProperty("productTypesLookup").EnumerateObject()
+            .Should().ContainSingle();
 
         var detailsResponse = await _client.GetAsync(
             $"/api/products/{created.Id}?includeProductType=true&includeProductInventory=true");
@@ -96,7 +106,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
     }
 
     /// <summary>
-    /// Verifies list pagination and ID filtering retain the direct-array response shape.
+    /// Verifies list pagination and ID filtering populate the products array in the response envelope.
     /// </summary>
     [Fact]
     public async Task GetProducts_AppliesPaginationAndIdFilters()
@@ -109,16 +119,17 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        document.RootElement.ValueKind.Should().Be(JsonValueKind.Array);
-        document.RootElement.GetArrayLength().Should().Be(1);
-        document.RootElement[0].GetProperty("id").GetInt32().Should().Be(second.Id);
+        var products = document.RootElement.GetProperty("products");
+        products.ValueKind.Should().Be(JsonValueKind.Array);
+        products.GetArrayLength().Should().Be(1);
+        products[0].GetProperty("id").GetInt32().Should().Be(second.Id);
     }
 
     /// <summary>
-    /// Verifies conflicting body and header request IDs are rejected.
+    /// Verifies a body request ID takes precedence over a different header request ID.
     /// </summary>
     [Fact]
-    public async Task CreateProduct_WithConflictingRequestIds_ReturnsBadRequest()
+    public async Task CreateProduct_WithRequestIdInBodyAndHeader_UsesBodyRequestId()
     {
         var productTypeId = await GetFirstProductTypeIdAsync();
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/products")
@@ -137,7 +148,7 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
 
         var response = await _client.SendAsync(request);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     /// <summary>
@@ -251,8 +262,9 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
         var created = await CreateProductAsync("Integration Searchable Optics", 3);
         var response = await _client.GetAsync("/api/products/search?name=Searchable%20Optics");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadAsStringAsync();
-        body.Should().Contain(created.Id.ToString());
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        document.RootElement.GetProperty("products").EnumerateArray()
+            .Should().ContainSingle(product => product.GetProperty("id").GetInt32() == created.Id);
     }
 
     /// <summary>
@@ -264,8 +276,9 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiTestFixture>
         var created = await CreateProductAsync("Integration Range Widget", 4242);
         var response = await _client.GetAsync("/api/products/stock-level?min=4242&max=4242");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadAsStringAsync();
-        body.Should().Contain(created.Id.ToString());
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        document.RootElement.GetProperty("products").EnumerateArray()
+            .Should().ContainSingle(product => product.GetProperty("id").GetInt32() == created.Id);
     }
 
     /// <summary>

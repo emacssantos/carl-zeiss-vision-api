@@ -36,19 +36,19 @@ public sealed class ProductsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets all active products, optionally including product type and inventory data.
+    /// Gets active products and a product-type lookup, optionally including inventory data.
     /// </summary>
     /// <param name="request">Pagination and optional identifier filters.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>All active products ordered by name.</returns>
+    /// <returns>Products ordered by name with associated product types keyed by ID.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<GetProductsResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProductListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetAll([FromQuery] GetProductsRequest request, CancellationToken cancellationToken)
     {
         var result = await _productService.GetAllAsync(request, cancellationToken);
-        return ApiProblem.Execute(result, products => Ok(products.Select(GetProductsResponse.From).ToArray()));
+        return ApiProblem.Execute(result, products => Ok(ProductListResponse.From(products)));
     }
 
     /// <summary>
@@ -206,9 +206,9 @@ public sealed class ProductsController : ControllerBase
     /// </summary>
     /// <param name="request">Search text, pagination, and optional identifier filters.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Matching products and any requested associated data.</returns>
+    /// <returns>Matching products with associated product types keyed by ID.</returns>
     [HttpGet("search")]
-    [ProducesResponseType(typeof(IReadOnlyList<SearchProductsResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProductListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> SearchByName(
@@ -216,7 +216,7 @@ public sealed class ProductsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await _productService.SearchByNameAsync(request, cancellationToken);
-        return ApiProblem.Execute(result, products => Ok(products.Select(SearchProductsResponse.From).ToArray()));
+        return ApiProblem.Execute(result, products => Ok(ProductListResponse.From(products)));
     }
 
     /// <summary>
@@ -224,9 +224,9 @@ public sealed class ProductsController : ControllerBase
     /// </summary>
     /// <param name="request">Stock bounds, pagination, and optional identifier filters.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
-    /// <returns>Products in the requested stock range.</returns>
+    /// <returns>Products in the requested stock range with associated product types keyed by ID.</returns>
     [HttpGet("stock-level")]
-    [ProducesResponseType(typeof(IReadOnlyList<GetStockLevelProductsResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProductListResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetByStockLevel(
@@ -234,6 +234,6 @@ public sealed class ProductsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await _productService.GetByStockRangeAsync(request, cancellationToken);
-        return ApiProblem.Execute(result, products => Ok(products.Select(GetStockLevelProductsResponse.From).ToArray()));
+        return ApiProblem.Execute(result, products => Ok(ProductListResponse.From(products)));
     }
 }

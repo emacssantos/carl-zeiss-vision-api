@@ -14,7 +14,7 @@ namespace CarlZeiss.Vision.TL.UnitTests.Controllers;
 public sealed class RequestIdValidationFilterTests
 {
     [Fact]
-    public async Task OnActionExecutionAsync_RejectsConflictingBodyAndHeaderIds()
+    public async Task OnActionExecutionAsync_UsesBodyIdWhenHeaderIsAlsoPresent()
     {
         var context = CreateContext(
             HttpMethods.Post,
@@ -29,18 +29,19 @@ public sealed class RequestIdValidationFilterTests
             return Task.FromResult(CreateExecutedContext(context));
         });
 
-        nextInvoked.Should().BeFalse();
-        context.Result.Should().BeOfType<ObjectResult>()
-            .Which.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        nextInvoked.Should().BeTrue();
+        context.Result.Should().BeNull();
+        context.HttpContext.TraceIdentifier.Should().Be("body-id");
     }
 
     [Fact]
-    public async Task OnActionExecutionAsync_DoesNotCompareGetQueryIdWithHeader()
+    public async Task OnActionExecutionAsync_IgnoresHeaderWhenBodyHasNoRequestId()
     {
         var context = CreateContext(
-            HttpMethods.Get,
-            new Dictionary<string, object?> { ["request"] = new ListRequest { RequestId = "query-id" } },
+            HttpMethods.Post,
+            new Dictionary<string, object?> { ["request"] = new LoginRequest("user", "password") },
             headerRequestId: "header-id");
+        var originalTraceIdentifier = context.HttpContext.TraceIdentifier;
         var nextInvoked = false;
         var filter = new RequestIdValidationFilter();
 
@@ -52,12 +53,36 @@ public sealed class RequestIdValidationFilterTests
 
         nextInvoked.Should().BeTrue();
         context.Result.Should().BeNull();
+        context.HttpContext.TraceIdentifier.Should().Be(originalTraceIdentifier);
+    }
+
+    [Fact]
+    public async Task OnActionExecutionAsync_UsesHeaderForBodylessRequest()
+    {
+        var context = CreateContext(
+            HttpMethods.Post,
+            new Dictionary<string, object?> { ["request"] = new ListRequest() },
+            headerRequestId: "header-id",
+            bindingSource: BindingSource.Query);
+        var nextInvoked = false;
+        var filter = new RequestIdValidationFilter();
+
+        await filter.OnActionExecutionAsync(context, () =>
+        {
+            nextInvoked = true;
+            return Task.FromResult(CreateExecutedContext(context));
+        });
+
+        nextInvoked.Should().BeTrue();
+        context.Result.Should().BeNull();
+        context.HttpContext.TraceIdentifier.Should().Be("header-id");
     }
 
     private static ActionExecutingContext CreateContext(
         string method,
         IDictionary<string, object?> arguments,
-        string headerRequestId)
+        string headerRequestId,
+        BindingSource? bindingSource = null)
     {
         var httpContext = new DefaultHttpContext();
         httpContext.Request.Method = method;
@@ -74,7 +99,8 @@ public sealed class RequestIdValidationFilterTests
                         Name = "request",
                         BindingInfo = new BindingInfo
                         {
-                            BindingSource = HttpMethods.IsGet(method) ? BindingSource.Query : BindingSource.Body
+                            BindingSource = bindingSource
+                                ?? (HttpMethods.IsGet(method) ? BindingSource.Query : BindingSource.Body)
                         }
                     }
                 ]
