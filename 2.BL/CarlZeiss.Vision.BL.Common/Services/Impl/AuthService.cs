@@ -26,7 +26,7 @@ public sealed record AuthLoginResult(string AccessToken, DateTime ExpiresAtUtc, 
 /// generic invalid-credentials failure.
 /// </remarks>
 #pragma warning disable CS0618
-public sealed class AuthService : IAuthService
+public sealed class AuthService : Interface.IAuthService
 #pragma warning restore CS0618
 {
     /// <summary>

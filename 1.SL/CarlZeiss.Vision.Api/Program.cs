@@ -28,20 +28,12 @@ builder.Host.UseSerilog();
 builder.Services.Configure<SecuritySettings>(builder.Configuration.GetSection("SecuritySettings"));
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
 
-#pragma warning disable CS0618
 builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Helpers.Impl.PasswordHasher>();
 builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Helpers.Interface.IPasswordHasher>(
     services => services.GetRequiredService<CarlZeiss.Vision.BL.Common.Helpers.Impl.PasswordHasher>());
 builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Services.Impl.JwtTokenService>();
 builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Services.Interface.IJwtTokenService>(
     services => services.GetRequiredService<CarlZeiss.Vision.BL.Common.Services.Impl.JwtTokenService>());
-builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Services.PasswordHasher>();
-builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Abstractions.IPasswordHasher>(
-    services => services.GetRequiredService<CarlZeiss.Vision.BL.Common.Services.PasswordHasher>());
-builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Services.JwtTokenService>();
-builder.Services.AddSingleton<CarlZeiss.Vision.BL.Common.Abstractions.IJwtTokenService>(
-    services => services.GetRequiredService<CarlZeiss.Vision.BL.Common.Services.JwtTokenService>());
-#pragma warning restore CS0618
 builder.Services.AddScoped<DatabaseSeeder>(services => new DatabaseSeeder(
     services.GetRequiredService<CarlZeiss.Vision.DL.Repositories.Interface.IProductRepository>(),
     services.GetRequiredService<CarlZeiss.Vision.DL.Repositories.Interface.IProductTypeRepository>(),
@@ -54,17 +46,7 @@ builder.Services.AddDataLayer(builder.Configuration);
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>();
 builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.Interface.IProductService, ProductService>();
-#pragma warning disable CS0618
-builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.IProductService>(
-    services => (CarlZeiss.Vision.BL.Common.Services.IProductService)
-        services.GetRequiredService<CarlZeiss.Vision.BL.Common.Services.Interface.IProductService>());
-#pragma warning restore CS0618
 builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.Interface.IProductTypesService, ProductTypesService>();
-#pragma warning disable CS0618
-builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.IProductTypesService>(
-    services => (CarlZeiss.Vision.BL.Common.Services.IProductTypesService)
-        services.GetRequiredService<CarlZeiss.Vision.BL.Common.Services.Interface.IProductTypesService>());
-#pragma warning restore CS0618
 builder.Services.AddScoped<AuthService>(services => new AuthService(
     services.GetRequiredService<CarlZeiss.Vision.DL.Repositories.Interface.IUserRepository>(),
     services.GetRequiredService<CarlZeiss.Vision.BL.Common.Helpers.Interface.IPasswordHasher>(),
@@ -73,10 +55,6 @@ builder.Services.AddScoped<AuthService>(services => new AuthService(
     services.GetRequiredService<ILogger<AuthService>>()));
 builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.Interface.IAuthService>(
     services => services.GetRequiredService<AuthService>());
-#pragma warning disable CS0618
-builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.IAuthService>(
-    services => services.GetRequiredService<AuthService>());
-#pragma warning restore CS0618
 
 builder.Services.AddControllers(options =>
 {

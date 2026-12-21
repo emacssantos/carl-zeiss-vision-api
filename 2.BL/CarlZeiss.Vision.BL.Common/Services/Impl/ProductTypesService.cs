@@ -11,7 +11,7 @@ namespace CarlZeiss.Vision.BL.Common.Services;
 /// Implements product-type reference-data operations.
 /// </summary>
 #pragma warning disable CS0618
-public sealed class ProductTypesService : IProductTypesService
+public sealed class ProductTypesService : Interface.IProductTypesService
 #pragma warning restore CS0618
 {
     private readonly IProductTypeRepository _productTypeRepository;

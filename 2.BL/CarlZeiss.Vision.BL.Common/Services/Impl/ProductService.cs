@@ -20,7 +20,7 @@ namespace CarlZeiss.Vision.BL.Common.Services;
 /// repository contracts, and commits through <see cref="IUnitOfWork"/>.
 /// </remarks>
 #pragma warning disable CS0618
-public sealed class ProductService : IProductService
+public sealed class ProductService : Interface.IProductService
 #pragma warning restore CS0618
 {
     /// <summary>
