@@ -88,6 +88,10 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 Use the returned `accessToken` as `Authorization: Bearer {token}` for the calls below.
 
+## Postman collection
+
+Import [`postman/CarlZeissVisionAPI.postman_collection.json`](postman/CarlZeissVisionAPI.postman_collection.json) into Postman. The collection defaults to `http://localhost:8080`; start the Docker Compose stack first, then run the collection in order. Login saves the bearer token, the product-type request selects an available type, and the create request saves the generated product ID for the remaining CRUD and stock requests. The final request soft-deletes the test product. Update the collection variables if your local API URL or seeded credentials differ.
+
 ## Endpoints
 
 Product endpoints use the unversioned paths specified in the assessment. Product and product-type endpoints require authentication; login is anonymous.
