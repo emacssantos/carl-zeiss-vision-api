@@ -6,6 +6,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Testcontainers.MsSql;
+using Testcontainers.Redis;
 
 namespace CarlZeiss.Vision.TL.IntegrationTests;
 
@@ -419,6 +420,13 @@ public sealed class ApiTestFixture : IAsyncLifetime
         .Build();
 
     /// <summary>
+    /// The Redis cache container.
+    /// </summary>
+    private readonly RedisContainer _redisContainer = new RedisBuilder()
+        .WithImage("redis:7-alpine")
+        .Build();
+
+    /// <summary>
     /// The application factory.
     /// </summary>
     private WebApplicationFactory<Program>? _factory;
@@ -439,7 +447,8 @@ public sealed class ApiTestFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _dbContainer.StartAsync();
-        _factory = new ApiFactory(_dbContainer.GetConnectionString());
+        await _redisContainer.StartAsync();
+        _factory = new ApiFactory(_dbContainer.GetConnectionString(), _redisContainer.GetConnectionString());
         Client = _factory.CreateClient();
         var token = await LoginAsync("admin", "Password123!");
         Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -453,6 +462,7 @@ public sealed class ApiTestFixture : IAsyncLifetime
         Client?.Dispose();
         _factory?.Dispose();
         await _dbContainer.DisposeAsync();
+        await _redisContainer.DisposeAsync();
     }
 
     /// <summary>
@@ -481,12 +491,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     private readonly string _connectionString;
 
     /// <summary>
+    /// The Redis container connection string.
+    /// </summary>
+    private readonly string _redisConnectionString;
+
+    /// <summary>
     /// Initializes the factory.
     /// </summary>
-    /// <param name="connectionString">The container connection string.</param>
-    public ApiFactory(string connectionString)
+    /// <param name="connectionString">The SQL Server container connection string.</param>
+    /// <param name="redisConnectionString">The Redis container connection string.</param>
+    public ApiFactory(string connectionString, string redisConnectionString)
     {
         _connectionString = connectionString;
+        _redisConnectionString = redisConnectionString;
     }
 
     /// <summary>
@@ -497,6 +514,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:DefaultConnection", _connectionString);
+        builder.UseSetting("ConnectionStrings:Redis", _redisConnectionString);
         builder.UseSetting("DatabaseSettings:AutoMigrate", "true");
         builder.UseSetting("DatabaseSettings:AutoSeed", "true");
         base.ConfigureWebHost(builder);

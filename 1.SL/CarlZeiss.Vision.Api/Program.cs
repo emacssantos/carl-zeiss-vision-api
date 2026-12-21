@@ -15,6 +15,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
+using ZiggyCreatures.Caching.Fusion;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +44,22 @@ builder.Services.AddScoped<DatabaseSeeder>(services => new DatabaseSeeder(
     services.GetRequiredService<ILogger<DatabaseSeeder>>()));
 builder.Services.AddScoped<IDatabaseSeeder>(services => services.GetRequiredService<DatabaseSeeder>());
 builder.Services.AddDataLayer(builder.Configuration);
+
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
+if (string.IsNullOrWhiteSpace(redisConnectionString))
+{
+    throw new InvalidOperationException("ConnectionStrings:Redis is not configured.");
+}
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConnectionString;
+    options.InstanceName = "CarlZeiss:Vision:";
+});
+
+builder.Services.AddFusionCacheSystemTextJsonSerializer();
+builder.Services.AddFusionCache()
+    .WithRegisteredDistributedCache(ignoreMemoryDistributedCache: false);
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>();
 builder.Services.AddScoped<CarlZeiss.Vision.BL.Common.Services.Interface.IProductService, ProductService>();

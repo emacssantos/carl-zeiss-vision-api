@@ -23,7 +23,7 @@ More detail on the important trade-offs and assumptions is recorded in [DECISION
 ## Prerequisites
 
 - .NET 10 SDK
-- Docker (for SQL Server and for the integration tests, which use Testcontainers)
+- Docker (for SQL Server, Redis, and the integration tests, which use Testcontainers)
 
 ## Quick start with Docker Compose (recommended)
 
@@ -34,6 +34,7 @@ docker compose up --build
 This starts:
 
 - SQL Server 2022 on `localhost:1433` (database `CarlZeissVisionDb`, user `sa`, password `YourStrong!Passw0rd`)
+- Redis on `localhost:6379` for the ProductType FusionCache distributed cache
 - The API on `http://localhost:8080`
 
 On startup the API applies EF Core migrations and seeds product types, users, and sample products when those tables are empty.
@@ -47,10 +48,10 @@ Stop the stack with `docker compose down`. Add `-v` to also delete the database 
 
 ## Local development without Docker for the API
 
-1. Start only SQL Server:
+1. Start SQL Server and Redis:
 
    ```bash
-   docker compose up -d sqlserver
+   docker compose up -d sqlserver redis
    ```
 
 2. Run the API:
@@ -133,11 +134,14 @@ Configuration is read from `appsettings.json` and can be overridden with environ
 | Key | Purpose |
 | --- | --- |
 | `ConnectionStrings__DefaultConnection` | SQL Server connection string. |
+| `ConnectionStrings__Redis` | Redis connection string required by FusionCache in every environment. |
 | `JwtSettings__Issuer`, `JwtSettings__Audience`, `JwtSettings__SigningKey`, `JwtSettings__AccessTokenMinutes` | JWT validation and token lifetime. |
 | `SecuritySettings__PasswordPepper`, `SecuritySettings__PasswordIterations` | Password hashing pepper and PBKDF2 iterations. |
 | `DatabaseSettings__AutoMigrate`, `DatabaseSettings__AutoSeed` | Apply migrations on startup and seed when tables are empty. |
 
 Treat the committed local-development secrets as placeholders. In a real deployment, supply them through environment variables or a secret manager.
+
+ProductType responses use FusionCache with a 2-minute in-process cache and a 10-minute Redis distributed cache in every environment. The integration tests start disposable SQL Server and Redis containers; the Compose stack also provides Redis for local manual testing. Fail-safe can serve stale product types for up to 1 hour if the database factory fails; FusionCache also tolerates distributed-cache errors.
 
 ## Tests
 

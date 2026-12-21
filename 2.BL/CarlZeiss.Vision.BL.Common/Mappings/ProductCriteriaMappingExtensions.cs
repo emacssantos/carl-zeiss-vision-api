@@ -10,29 +10,45 @@ public static class ProductCriteriaMappingExtensions
 {
     /// <summary>Converts a product-list request into product criteria.</summary>
     public static ProductCriteria ToCriteria(this GetProductsRequest request) =>
+        request.ToCriteria(includeProductTypeNavigation: true);
+
+    internal static ProductCriteria ToCriteria(
+        this GetProductsRequest request,
+        bool includeProductTypeNavigation) =>
         new()
         {
             IsActive = true,
             Ids = request.Ids,
             PageIndex = request.PageIndex,
             PageSize = request.PageSize,
-            IncludeProductType = request.IncludeProductType,
+            IncludeProductType = includeProductTypeNavigation && request.IncludeProductType,
             IncludeProductInventory = request.IncludeProductInventory
         };
 
     /// <summary>Converts a product-detail request into product criteria.</summary>
     public static ProductCriteria ToCriteria(this GetProductByIdRequest request, int id) =>
+        request.ToCriteria(id, includeProductTypeNavigation: true);
+
+    internal static ProductCriteria ToCriteria(
+        this GetProductByIdRequest request,
+        int id,
+        bool includeProductTypeNavigation) =>
         new()
         {
             Id = id,
             IsActive = true,
             PageSize = 1,
-            IncludeProductType = request.IncludeProductType,
+            IncludeProductType = includeProductTypeNavigation && request.IncludeProductType,
             IncludeProductInventory = request.IncludeProductInventory
         };
 
     /// <summary>Converts a product-search request into product criteria.</summary>
     public static ProductCriteria ToCriteria(this SearchProductsRequest request) =>
+        request.ToCriteria(includeProductTypeNavigation: true);
+
+    internal static ProductCriteria ToCriteria(
+        this SearchProductsRequest request,
+        bool includeProductTypeNavigation) =>
         new()
         {
             IsActive = true,
@@ -40,12 +56,17 @@ public static class ProductCriteriaMappingExtensions
             Ids = request.Ids,
             PageIndex = request.PageIndex,
             PageSize = request.PageSize,
-            IncludeProductType = request.IncludeProductType,
+            IncludeProductType = includeProductTypeNavigation && request.IncludeProductType,
             IncludeProductInventory = request.IncludeProductInventory
         };
 
     /// <summary>Converts a stock-level request into product criteria.</summary>
     public static ProductCriteria ToCriteria(this GetStockLevelProductsRequest request) =>
+        request.ToCriteria(includeProductTypeNavigation: true);
+
+    internal static ProductCriteria ToCriteria(
+        this GetStockLevelProductsRequest request,
+        bool includeProductTypeNavigation) =>
         new()
         {
             IsActive = true,
@@ -54,7 +75,7 @@ public static class ProductCriteriaMappingExtensions
             Ids = request.Ids,
             PageIndex = request.PageIndex,
             PageSize = request.PageSize,
-            IncludeProductType = request.IncludeProductType,
+            IncludeProductType = includeProductTypeNavigation && request.IncludeProductType,
             IncludeProductInventory = request.IncludeProductInventory
         };
 

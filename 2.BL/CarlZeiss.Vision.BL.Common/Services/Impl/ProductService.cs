@@ -34,6 +34,11 @@ public sealed class ProductService : Interface.IProductService
     private readonly IProductTypeRepository _productTypeRepository;
 
     /// <summary>
+    /// The cached product-type service.
+    /// </summary>
+    private readonly Interface.IProductTypesService _productTypesService;
+
+    /// <summary>
     /// The unit of work used to commit repository changes.
     /// </summary>
     private readonly IUnitOfWork _unitOfWork;
@@ -63,6 +68,7 @@ public sealed class ProductService : Interface.IProductService
     /// </summary>
     /// <param name="productRepository">The product repository.</param>
     /// <param name="productTypeRepository">The product-type repository.</param>
+    /// <param name="productTypesService">The cached product-type service.</param>
     /// <param name="unitOfWork">The unit of work.</param>
     /// <param name="createValidator">The create-product validator.</param>
     /// <param name="updateValidator">The update-product validator.</param>
@@ -71,6 +77,7 @@ public sealed class ProductService : Interface.IProductService
     public ProductService(
         IProductRepository productRepository,
         IProductTypeRepository productTypeRepository,
+        Interface.IProductTypesService productTypesService,
         IUnitOfWork unitOfWork,
         IValidator<CreateProductCommand> createValidator,
         IValidator<UpdateProductCommand> updateValidator,
@@ -79,6 +86,7 @@ public sealed class ProductService : Interface.IProductService
     {
         _productRepository = productRepository;
         _productTypeRepository = productTypeRepository;
+        _productTypesService = productTypesService;
         _unitOfWork = unitOfWork;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
@@ -95,8 +103,13 @@ public sealed class ProductService : Interface.IProductService
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, validationMessage);
         }
 
-        var products = await _productRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
-        return Result<IReadOnlyList<ProductResponse>>.Success(products.ToResponse());
+        var criteria = request.ToCriteria(includeProductTypeNavigation: false);
+        var products = await _productRepository.FindByCriteriaAsync(criteria, cancellationToken);
+        var responses = await IncludeProductTypesFromCacheAsync(
+            products.ToResponse(),
+            request.IncludeProductType,
+            cancellationToken);
+        return Result<IReadOnlyList<ProductResponse>>.Success(responses);
     }
 
     /// <inheritdoc />
@@ -111,10 +124,19 @@ public sealed class ProductService : Interface.IProductService
             return Result<ProductResponse>.Failure(ErrorCodes.ValidationFailed, "Product identifier is required.");
         }
 
-        var product = (await _productRepository.FindByCriteriaAsync(request.ToCriteria(id), cancellationToken)).FirstOrDefault();
-        return product is null
-            ? Result<ProductResponse>.Failure(ErrorCodes.ProductNotFound, "Product was not found.")
-            : Result<ProductResponse>.Success(product.ToResponse());
+        var criteria = request.ToCriteria(id, includeProductTypeNavigation: false);
+        var product = (await _productRepository.FindByCriteriaAsync(criteria, cancellationToken)).FirstOrDefault();
+        if (product is null)
+        {
+            return Result<ProductResponse>.Failure(ErrorCodes.ProductNotFound, "Product was not found.");
+        }
+
+        var productResponse = product.ToResponse();
+        var responses = await IncludeProductTypesFromCacheAsync(
+            [productResponse],
+            request.IncludeProductType,
+            cancellationToken);
+        return Result<ProductResponse>.Success(responses[0]);
     }
 
     /// <inheritdoc />
@@ -308,8 +330,13 @@ public sealed class ProductService : Interface.IProductService
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, validationMessage);
         }
 
-        var products = await _productRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
-        return Result<IReadOnlyList<ProductResponse>>.Success(products.ToResponse());
+        var criteria = request.ToCriteria(includeProductTypeNavigation: false);
+        var products = await _productRepository.FindByCriteriaAsync(criteria, cancellationToken);
+        var responses = await IncludeProductTypesFromCacheAsync(
+            products.ToResponse(),
+            request.IncludeProductType,
+            cancellationToken);
+        return Result<IReadOnlyList<ProductResponse>>.Success(responses);
     }
 
     /// <inheritdoc />
@@ -329,8 +356,35 @@ public sealed class ProductService : Interface.IProductService
             return Result<IReadOnlyList<ProductResponse>>.Failure(ErrorCodes.ValidationFailed, validationMessage);
         }
 
-        var products = await _productRepository.FindByCriteriaAsync(request.ToCriteria(), cancellationToken);
-        return Result<IReadOnlyList<ProductResponse>>.Success(products.ToResponse());
+        var criteria = request.ToCriteria(includeProductTypeNavigation: false);
+        var products = await _productRepository.FindByCriteriaAsync(criteria, cancellationToken);
+        var responses = await IncludeProductTypesFromCacheAsync(
+            products.ToResponse(),
+            request.IncludeProductType,
+            cancellationToken);
+        return Result<IReadOnlyList<ProductResponse>>.Success(responses);
+    }
+
+    private async Task<IReadOnlyList<ProductResponse>> IncludeProductTypesFromCacheAsync(
+        IReadOnlyList<ProductResponse> products,
+        bool includeProductType,
+        CancellationToken cancellationToken)
+    {
+        if (!includeProductType || products.Count == 0)
+        {
+            return products;
+        }
+
+        var productTypes = await _productTypesService.GetByIdsAsync(
+            products.Select(product => product.ProductTypeId).Distinct().ToArray(),
+            cancellationToken);
+        var productTypesById = productTypes.ToDictionary(productType => productType.Id);
+
+        return products
+            .Select(product => productTypesById.TryGetValue(product.ProductTypeId, out var productType)
+                ? product with { ProductType = productType, ProductTypeName = productType.Name }
+                : product)
+            .ToArray();
     }
 
     private async Task<string?> ListRequestValidationMessageAsync(ListRequest request, CancellationToken cancellationToken)

@@ -4,6 +4,7 @@ using CarlZeiss.Vision.BL.Common.Services;
 using CarlZeiss.Vision.BL.Validations.Validators;
 using CarlZeiss.Vision.BL.Common.Errors;
 using CarlZeiss.Vision.BL.Contracts.Requests;
+using CarlZeiss.Vision.BL.Contracts.Responses;
 using CarlZeiss.Vision.DM.Entities;
 using CarlZeiss.Vision.DL;
 using CarlZeiss.Vision.DL.Repositories.Interface;
@@ -29,6 +30,8 @@ public sealed class ProductServiceTests
     /// The mocked product-type repository.
     /// </summary>
     private readonly Mock<IProductTypeRepository> _productTypeRepository = new();
+
+    private readonly Mock<CarlZeiss.Vision.BL.Common.Services.Interface.IProductTypesService> _productTypesService = new();
 
     /// <summary>
     /// The mocked unit of work.
@@ -110,12 +113,16 @@ public sealed class ProductServiceTests
         _productTypeRepository
             .Setup(repository => repository.GetByIdAsync(1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(CreateProductType(1, "Eyewear"));
+        _productTypesService
+            .Setup(service => service.GetByIdsAsync(It.IsAny<int[]>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ProductTypeResponse>());
         _unitOfWork
             .Setup(unit => unit.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
         _service = new ProductService(
             _productRepository.Object,
             _productTypeRepository.Object,
+            _productTypesService.Object,
             _unitOfWork.Object,
             new CreateProductCommandValidator(),
             new UpdateProductCommandValidator(),
@@ -248,6 +255,36 @@ public sealed class ProductServiceTests
         result.ErrorCode.Should().Be(ErrorCodes.InvalidStockQuantity);
         product.ProductInventory.QuantityAvailable.Should().Be(10);
         _unitOfWork.Verify(unit => unit.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    /// <summary>
+    /// Verifies requested product types are loaded through the cached product-type service.
+    /// </summary>
+    [Fact]
+    public async Task GetAllAsync_WithProductTypeInclude_UsesCachedTypesInsteadOfRepositoryInclude()
+    {
+        var product = CreateProduct("ZEISS Lens", null, 100m, 1, 10);
+        _productRepository
+            .Setup(repository => repository.FindByCriteriaAsync(
+                It.Is<ProductCriteria>(criteria => !criteria.IncludeProductType),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([product]);
+        _productTypesService
+            .Setup(service => service.GetByIdsAsync(
+                It.Is<int[]>(ids => ids.Length == 1 && ids[0] == 1),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new ProductTypeResponse(1, "Eyewear", "Frames and glasses")]);
+
+        var result = await _service.GetAllAsync(new GetProductsRequest { IncludeProductType = true });
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().ContainSingle()
+            .Which.ProductType.Should().Be(new ProductTypeResponse(1, "Eyewear", "Frames and glasses"));
+        _productRepository.Verify(
+            repository => repository.FindByCriteriaAsync(
+                It.Is<ProductCriteria>(criteria => !criteria.IncludeProductType),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     /// <summary>
